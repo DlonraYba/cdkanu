@@ -1,0 +1,1687 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistema de Gestión - Club de Fútbol</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen">
+
+  <!-- ==================== LOGIN ==================== -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md border border-slate-200">
+      <h1 class="text-2xl font-bold text-slate-900 mb-1">Acceso al Club</h1>
+      <p class="text-sm text-slate-500 mb-6">Inicia sesión con tu cuenta autorizada</p>
+
+      <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200"></div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label class="block text-sm font-medium mb-1">Correo electrónico</label>
+          <input id="email" type="email" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="correo@club.com" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium mb-1">Contraseña</label>
+          <input id="password" type="password" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="••••••••" />
+        </div>
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition">
+          Ingresar
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== PANEL PRINCIPAL ==================== -->
+  <div id="app-view" class="hidden">
+    <header class="bg-slate-900 text-white px-4 md:px-6 py-4">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 class="text-xl font-bold">Sistema del Club</h1>
+          <p id="user-info" class="text-xs text-slate-300"></p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btn-config-ai" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg font-semibold">
+            ✨ Google AI
+          </button>
+          <button id="logout-btn" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg">
+            Cerrar sesión
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-10">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 flex gap-2 overflow-x-auto py-2">
+        <button data-tab="tab-jugadores" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-emerald-600 text-white">
+          Jugadores
+        </button>
+        <button data-tab="tab-uniformes" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Uniformes y Dorsales
+        </button>
+        <button data-tab="tab-asistencia" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Asistencia Diaria
+        </button>
+        <button data-tab="tab-convocados" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Lista de Convocados
+        </button>
+        <button id="nav-pagos" data-tab="tab-pagos" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Pagos y WhatsApp
+        </button>
+        <button id="nav-equipo" data-tab="tab-equipo" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Entrenadores y Roles
+        </button>
+        <button data-tab="tab-ia" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
+          ✨ Asistente IA
+        </button>
+      </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-6">
+
+      <!-- ==================== PESTAÑA 1: JUGADORES ==================== -->
+      <div id="tab-jugadores" class="tab-panel space-y-6">
+        <section id="registro-jugador-card" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-lg font-bold mb-4">Registrar Jugador / Jugadora y Tutor</h2>
+          <div id="form-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+          <div id="edad-regla-info" class="hidden mb-4 p-3 rounded-lg text-xs font-medium border"></div>
+
+          <form id="player-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nombre Completo *</label>
+              <input id="j-nombre" required class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: Thiago Mamani" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Sexo *</label>
+              <select id="j-sexo" class="w-full px-3 py-2 border rounded-lg bg-white">
+                <option value="M">Niño / Varón</option>
+                <option value="F">Niña / Dama</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fecha de Nacimiento *</label>
+              <input id="j-fecha" type="date" required class="w-full px-3 py-2 border rounded-lg" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría / Equipo *</label>
+              <select id="j-categoria" required class="w-full px-3 py-2 border rounded-lg bg-white"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Dorsal (1-99)</label>
+              <input id="j-dorsal" type="number" min="1" max="99" class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: 10" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Talla Uniforme</label>
+              <input id="j-talla" class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: 6, 8, 10, S, M" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nombre del Tutor *</label>
+              <input id="t-nombre" required class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: Carlos Mamani" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">WhatsApp del Tutor *</label>
+              <input id="t-whatsapp" required class="w-full px-3 py-2 border rounded-lg" placeholder="59170000000" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Código COMET (opcional)</label>
+              <input id="j-comet-cod" class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: BOL-12345" />
+            </div>
+
+            <div class="md:col-span-3 flex flex-wrap items-center gap-5 pt-1">
+              <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                <input id="j-apto" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+                Apto para jugar partidos (Competencia)
+              </label>
+              <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                <input id="j-comet" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+                Habilitado COMET
+              </label>
+              <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+                <input id="j-uniforme" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+                Tiene Uniforme
+              </label>
+            </div>
+
+            <div class="flex justify-end">
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-lg transition">
+                Guardar
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <h2 class="text-lg font-bold">Plantel Registrado</h2>
+            <select id="filtro-categoria" class="px-3 py-1.5 border rounded-lg text-sm bg-white">
+              <option value="">Todas las categorías</option>
+            </select>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b bg-slate-50 text-slate-600">
+                  <th class="p-3">Dorsal</th>
+                  <th class="p-3">Jugador/a</th>
+                  <th class="p-3">Categoría</th>
+                  <th class="p-3">Estado</th>
+                  <th class="p-3">COMET</th>
+                  <th class="p-3">Uniforme</th>
+                  <th class="p-3">Tutor</th>
+                  <th class="p-3">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="players-table" class="divide-y"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== PESTAÑA 2: UNIFORMES Y DORSALES ==================== -->
+      <div id="tab-uniformes" class="tab-panel hidden space-y-6">
+        <details id="config-categorias-box" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
+          <summary class="font-bold text-slate-800 cursor-pointer select-none">
+            ⚙️ Habilitar Categorías y Equipos A / B según Convocatoria
+          </summary>
+          <div class="mt-4 space-y-4">
+            <p class="text-xs text-slate-500">
+              Activa o desactiva categorías. Si presentas dos equipos en una categoría, usa <strong>Dividir A/B</strong> (los refuerzos respetarán estrictamente A→A y B→B).
+            </p>
+            <div id="lista-categorias-toggle" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
+
+            <form id="nueva-cat-form" class="pt-3 border-t flex flex-wrap items-end gap-2">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-500">Nueva Categoría</label>
+                <input id="nc-nombre" required placeholder="Ej: Sub-20" class="px-3 py-1.5 border rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-500">Equipo</label>
+                <select id="nc-equipo" class="px-3 py-1.5 border rounded-lg text-sm bg-white">
+                  <option value="unico">Único</option>
+                  <option value="A">Equipo A</option>
+                  <option value="B">Equipo B</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-500">Rama</label>
+                <select id="nc-rama" class="px-3 py-1.5 border rounded-lg text-sm bg-white">
+                  <option value="mixto">Mixto</option>
+                  <option value="masculino">Masculino</option>
+                  <option value="femenino">Femenino</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-500">Nivel Edad (Orden)</label>
+                <input id="nc-orden" type="number" required placeholder="Ej: 16" class="w-24 px-3 py-1.5 border rounded-lg text-sm" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase text-slate-500">Titulares</label>
+                <input id="nc-titulares" type="number" value="11" class="w-20 px-3 py-1.5 border rounded-lg text-sm" />
+              </div>
+              <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-1.5 rounded-lg">
+                + Agregar
+              </button>
+            </form>
+          </div>
+        </details>
+
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+            <div>
+              <h2 class="text-lg font-bold">Mapa de Dorsales Disponibles (1 al 99)</h2>
+              <p class="text-xs text-slate-500">Verifica qué números están libres antes de asignar o pedir camisetas.</p>
+            </div>
+            <select id="uni-categoria" class="px-3 py-2 border rounded-lg bg-white text-sm font-semibold"></select>
+          </div>
+
+          <div id="institucional-banner" class="hidden mb-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-medium">
+            🏆 <strong>Indumentaria Institucional del Club:</strong> En Primera de Honor las camisetas pertenecen al club y su numeración es independiente de Sub-14 a Sub-19.
+          </div>
+
+          <div class="flex flex-wrap gap-4 text-xs font-medium mb-4">
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> Libre</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-red-500 inline-block"></span> Ocupado aquí</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Bloqueado por misma línea</span>
+          </div>
+
+          <div id="dorsal-detalle-box" class="hidden mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium"></div>
+          <div id="dorsales-grid" class="grid grid-cols-10 sm:grid-cols-12 md:grid-cols-15 gap-1.5"></div>
+        </section>
+
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+            <div>
+              <h2 class="text-lg font-bold">Control de Uniformes y Pedidos</h2>
+              <p id="uni-resumen" class="text-xs text-slate-500"></p>
+            </div>
+            <button id="btn-copiar-pedido" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+              Copiar Pedido Pendiente para WhatsApp
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b bg-slate-50 text-slate-600">
+                  <th class="p-3">Dorsal</th>
+                  <th class="p-3">Jugador/a</th>
+                  <th class="p-3">Talla</th>
+                  <th class="p-3">Estado Uniforme</th>
+                  <th class="p-3">Acción</th>
+                </tr>
+              </thead>
+              <tbody id="uni-table" class="divide-y"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== PESTAÑA 3: ASISTENCIA DIARIA ==================== -->
+      <div id="tab-asistencia" class="tab-panel hidden space-y-6">
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-end gap-4 mb-5">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría / Equipo</label>
+              <select id="asis-categoria" class="px-3 py-2 border rounded-lg bg-white text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fecha de Entrenamiento</label>
+              <input id="asis-fecha" type="date" class="px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <button id="btn-cargar-asis" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+              Cargar Lista
+            </button>
+          </div>
+
+          <div id="asis-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+          <div id="asis-lista" class="divide-y border rounded-xl overflow-hidden"></div>
+
+          <div class="flex justify-end mt-5">
+            <button id="btn-guardar-asis" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-lg transition">
+              Guardar Asistencia del Día
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== PESTAÑA 4: CONVOCADOS ==================== -->
+      <div id="tab-convocados" class="tab-panel hidden space-y-6">
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-lg font-bold mb-1">Generador Automático de Convocados</h2>
+          <p class="text-xs text-slate-500 mb-4">Incluye solo jugadores <strong>Aptos para competencia</strong> y respeta estrictamente las líneas <strong>A→A</strong> y <strong>B→B</strong>.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 mb-4">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría del Partido</label>
+              <select id="conv-categoria" class="w-full px-3 py-2 border rounded-lg bg-white text-sm font-semibold"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Desde</label>
+              <input id="conv-inicio" type="date" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Hasta</label>
+              <input id="conv-fin" type="date" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mín. Asistencias</label>
+              <input id="conv-minimo" type="number" min="0" value="3" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cupo (vacío = auto)</label>
+              <input id="conv-cupo" type="number" min="1" placeholder="Ej: 14 o 16" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+          </div>
+
+          <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span id="conv-extras-titulo" class="text-xs font-bold uppercase text-slate-600">Refuerzos permitidos desde categorías inferiores:</span>
+              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input id="conv-req-comet" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+                Exigir COMET habilitado
+              </label>
+            </div>
+            <div id="conv-extras-container" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 mb-5">
+            <button id="btn-generar-conv" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+              Generar Lista
+            </button>
+            <button id="btn-copiar-conv" class="hidden bg-slate-800 hover:bg-slate-700 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+              Copiar Lista Rápida
+            </button>
+            <button id="btn-ia-conv" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+              ✨ Comunicado IA para WhatsApp
+            </button>
+          </div>
+
+          <div id="conv-ia-box" class="hidden mb-5 p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-indigo-800">Comunicado generado por Google AI</span>
+              <button onclick="copiarTexto('conv-ia-texto')" class="text-xs bg-indigo-600 text-white px-3 py-1 rounded-lg font-semibold">Copiar texto</button>
+            </div>
+            <pre id="conv-ia-texto" class="whitespace-pre-wrap text-sm text-slate-800 font-sans"></pre>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b bg-slate-50 text-slate-600">
+                  <th class="p-3">#</th>
+                  <th class="p-3">Dorsal</th>
+                  <th class="p-3">Jugador/a</th>
+                  <th class="p-3">Categoría</th>
+                  <th class="p-3">COMET</th>
+                  <th class="p-3">Válidas</th>
+                  <th class="p-3">Tarde/Falta</th>
+                  <th class="p-3">Estado</th>
+                </tr>
+              </thead>
+              <tbody id="conv-table" class="divide-y"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== PESTAÑA 5: PAGOS Y WHATSAPP ==================== -->
+      <div id="tab-pagos" class="tab-panel hidden space-y-6">
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-lg font-bold mb-4">Control de Mensualidades</h2>
+          <div id="pagos-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+          <div class="grid grid-cols-2 md:grid-cols-6 gap-3 items-end mb-5 p-4 bg-slate-50 rounded-xl border">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mes</label>
+              <select id="pago-mes" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
+                <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
+                <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
+                <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
+                <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Año</label>
+              <input id="pago-anio" type="number" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Monto Base (Bs.)</label>
+              <input id="pago-monto" type="number" value="100" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Vencimiento</label>
+              <input id="pago-vencimiento" type="date" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <button id="btn-cargar-pagos" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+              Ver Mes
+            </button>
+            <button id="btn-generar-mes" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+              Generar Cuotas
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b bg-slate-50 text-slate-600">
+                  <th class="p-3">Jugador / Cat.</th>
+                  <th class="p-3">Tutor</th>
+                  <th class="p-3">Monto</th>
+                  <th class="p-3">Vencimiento</th>
+                  <th class="p-3">Estado</th>
+                  <th class="p-3">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="pagos-table" class="divide-y"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== PESTAÑA 6: ENTRENADORES Y DIRECTIVA ==================== -->
+      <div id="tab-equipo" class="tab-panel hidden space-y-6">
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-lg font-bold mb-1">Registrar Entrenadores y Directiva</h2>
+          <p class="text-xs text-slate-500 mb-4">Primero crea el usuario (correo y contraseña) en <strong>Supabase → Authentication → Users</strong> y luego vincúlalo aquí con su rol.</p>
+
+          <div id="equipo-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+
+          <form id="equipo-form" class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Correo registrado *</label>
+              <input id="eq-correo" type="email" required placeholder="profe@club.com" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nombre Completo *</label>
+              <input id="eq-nombre" required placeholder="Prof. Luis Morales" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Rol *</label>
+              <select id="eq-rol" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
+                <option value="entrenador">Entrenador / Profesor</option>
+                <option value="presidenta">Presidenta</option>
+                <option value="secretario_general">Secretario General</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría (si es Profe)</label>
+              <select id="eq-categoria" class="w-full px-3 py-2 border rounded-lg bg-white text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">WhatsApp</label>
+              <input id="eq-telefono" placeholder="59170000000" class="w-full px-3 py-2 border rounded-lg text-sm" />
+            </div>
+            <div class="md:col-span-5 flex justify-end pt-2">
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+                Vincular Usuario
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-lg font-bold mb-4">Personal Activo del Club</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b bg-slate-50 text-slate-600">
+                  <th class="p-3">Nombre</th>
+                  <th class="p-3">Rol</th>
+                  <th class="p-3">Categoría Asignada</th>
+                  <th class="p-3">Teléfono</th>
+                </tr>
+              </thead>
+              <tbody id="equipo-table" class="divide-y"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- ==================== PESTAÑA 7: ASISTENTE GOOGLE AI ==================== -->
+      <div id="tab-ia" class="tab-panel hidden space-y-6">
+        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">✨ Asistente Inteligente del Club (Google AI)</h2>
+              <p class="text-xs text-slate-500">Analiza asistencias, morosidad de mensualidades, jugadores sin COMET y pedidos de uniformes en tiempo real.</p>
+            </div>
+            <button onclick="abrirModalAI()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-semibold">
+              🔑 Configurar API Key
+            </button>
+          </div>
+
+          <!-- Botones rápidos de análisis -->
+          <div class="flex flex-wrap gap-2">
+            <button onclick="ejecutarConsultaIA('Genera un resumen ejecutivo para la Presidenta y el Secretario General con el estado actual del club: total de jugadores por categoría, porcentaje de habilitados en COMET, mensualidades pagadas vs atrasadas de este mes y uniformes pendientes por pedir.')"
+              class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-lg">
+              📊 Reporte Ejecutivo del Club
+            </button>
+            <button onclick="ejecutarConsultaIA('Lista quiénes tienen mensualidades atrasadas o pendientes este mes, agrupados por tutor y con el monto total que adeuda cada familia para enviarles recordatorio.')"
+              class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold px-3.5 py-2 rounded-lg">
+              💰 Análisis de Morosidad
+            </button>
+            <button onclick="ejecutarConsultaIA('Revisa qué jugadores aptos para competir aún NO tienen habilitado su registro COMET, ordenados por categoría, para gestionar su habilitación urgente antes del partido.')"
+              class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3.5 py-2 rounded-lg">
+              🪪 Pendientes de COMET
+            </button>
+          </div>
+
+          <!-- Consulta libre -->
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="ia-prompt-input" class="flex-1 px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              placeholder="Pregunta algo sobre el club... Ej: ¿Qué tallas de uniforme faltan pedir en Sub-10 y Sub-12?" />
+            <button id="btn-enviar-ia" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm">
+              Consultar IA
+            </button>
+          </div>
+
+          <!-- Respuesta IA -->
+          <div id="ia-respuesta-box" class="hidden p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase text-indigo-700">Respuesta de Gemini</span>
+              <button onclick="copiarTexto('ia-respuesta-texto')" class="text-xs bg-slate-800 text-white px-3 py-1 rounded-lg font-semibold">Copiar</button>
+            </div>
+            <div id="ia-respuesta-texto" class="whitespace-pre-wrap text-sm text-slate-800 leading-relaxed"></div>
+          </div>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- ==================== MODAL EDITAR JUGADOR ==================== -->
+  <div id="edit-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="edit-titulo" class="text-lg font-bold">Editar Jugador</h3>
+        <button onclick="cerrarModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <div id="edit-error" class="hidden p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200"></div>
+
+      <input type="hidden" id="edit-id" />
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría / Equipo</label>
+          <select id="edit-categoria" class="w-full px-3 py-2 border rounded-lg bg-white text-sm"></select>
+        </div>
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Sexo</label>
+            <select id="edit-sexo" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
+              <option value="M">Varón</option>
+              <option value="F">Dama</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Dorsal</label>
+            <input id="edit-dorsal" type="number" min="1" max="99" class="w-full px-3 py-2 border rounded-lg text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Talla</label>
+            <input id="edit-talla" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="10, S, M" />
+          </div>
+        </div>
+        <div class="flex flex-col gap-2 pt-1">
+          <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+            <input id="edit-apto" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            Apto para jugar partidos (Competencia)
+          </label>
+          <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+            <input id="edit-uniforme" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            Ya tiene uniforme entregado
+          </label>
+          <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
+            <input id="edit-comet" type="checkbox" class="w-4 h-4 accent-emerald-600" />
+            Habilitado en COMET
+          </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t">
+        <button onclick="cerrarModal()" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">Cancelar</button>
+        <button id="btn-guardar-edicion" class="px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
+          Guardar Cambios
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL CONFIGURAR GOOGLE AI KEY ==================== -->
+  <div id="ai-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Configurar Google AI (Gemini)</h3>
+        <button onclick="cerrarModalAI()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <p class="text-xs text-slate-600">
+        Pega tu API Key de <a href="https://aistudio.google.com/apikey" target="_blank" class="text-indigo-600 underline font-semibold">Google AI Studio</a>. Se guardará únicamente en este navegador.
+      </p>
+      <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 border rounded-lg text-sm" />
+      <div class="flex justify-end gap-2">
+        <button onclick="cerrarModalAI()" class="px-4 py-2 rounded-lg text-sm bg-slate-100">Cancelar</button>
+        <button onclick="guardarKeyAI()" class="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white">Guardar Llave</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // PEGA AQUÍ TUS LLAVES DE SUPABASE
+    // =========================================================================
+    const SUPABASE_URL = 'https://kpaeykzqrtpovrjxayjn.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwYWV5a3pxcnRwb3ZyanhheWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODkzNjgsImV4cCI6MjExMjY2NTM2OH0.4Jp1xO07c6CQ0U2wUSsw3OweDq3IHNS1o8k0lK5jM3U';
+
+    const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    let currentUser = null;
+    let currentPerfil = null;
+    let currentEntrenadorId = null;
+    let esDirectiva = false;
+    let todasCategorias = [];
+    let ultimaListaConvocados = [];
+    let jugadoresCategoriaUniforme = [];
+    let jugadoresMap = {};
+    let pagosMap = {};
+
+    const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    function hoyISO() {
+      const d = new Date();
+      return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().split('T')[0];
+    }
+
+    function etiquetaCat(c) {
+      const ramaTxt = c.rama === 'masculino' ? 'Varones' : (c.rama === 'femenino' ? 'Damas' : 'Mixto');
+      const eqTxt = (c.equipo === 'A' || c.equipo === 'B') ? ` ${c.equipo}` : '';
+      return `${c.nombre}${eqTxt} (${ramaTxt})`;
+    }
+
+    window.copiarTexto = (elementId) => {
+      const txt = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(txt);
+      alert('Texto copiado al portapapeles.');
+    };
+
+    // ==================== GOOGLE AI (GEMINI) HELPER ====================
+    window.abrirModalAI = () => {
+      document.getElementById('gemini-key-input').value = localStorage.getItem('gemini_api_key') || '';
+      document.getElementById('ai-modal').classList.remove('hidden');
+    };
+    window.cerrarModalAI = () => document.getElementById('ai-modal').classList.add('hidden');
+    window.guardarKeyAI = () => {
+      const val = document.getElementById('gemini-key-input').value.trim();
+      if (val) localStorage.setItem('gemini_api_key', val);
+      else localStorage.removeItem('gemini_api_key');
+      cerrarModalAI();
+      alert('Configuración de Google AI guardada.');
+    };
+    document.getElementById('btn-config-ai').addEventListener('click', abrirModalAI);
+
+    async function llamarGemini(promptTexto) {
+      const apiKey = localStorage.getItem('gemini_api_key');
+      if (!apiKey) {
+        abrirModalAI();
+        throw new Error('Configura primero tu API Key de Google AI.');
+      }
+
+      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: promptTexto }] }]
+        })
+      });
+
+      const json = await resp.json();
+      if (!resp.ok) {
+        throw new Error(json.error?.message || 'Error al conectar con Google AI.');
+      }
+      return json.candidates?.[0]?.content?.parts?.[0]?.text || 'Sin respuesta.';
+    }
+
+    // ==================== REGLA EDAD / SEXO ====================
+    function evaluarReglaEdadCategoria(fechaNac, sexo, catObj) {
+      if (!catObj) return null;
+      if (catObj.orden <= 0) {
+        return {
+          tipo: 'info',
+          msg: `🌱 Categoría de iniciación (${catObj.nombre}): entra en etapa de aprendizaje por defecto. Marca "Apto para jugar partidos" solo si ya puede competir en Sub-6.`
+        };
+      }
+      if (!fechaNac) return null;
+      const anioNac = parseInt(fechaNac.split('-')[0], 10);
+      const edadAnio = new Date().getFullYear() - anioNac;
+      const matchSub = catObj.nombre.match(/Sub-(\d+)/i);
+      const edadMaxCat = matchSub ? parseInt(matchSub[1], 10) : null;
+
+      if (catObj.rama === 'femenino' && sexo === 'M') {
+        return { tipo: 'warn', msg: '⚠️ Atención: Estás asignando un varón a una categoría exclusiva de Damas.' };
+      }
+      if (catObj.rama === 'masculino' && sexo === 'F') {
+        return { tipo: 'warn', msg: '⚠️ Atención: Estás asignando una dama a una categoría exclusiva de Varones.' };
+      }
+      if (edadMaxCat && catObj.orden <= 8 && edadAnio > edadMaxCat) {
+        if (sexo === 'F') {
+          return { tipo: 'ok', msg: `✅ Regla aplicada: Niña de ${edadAnio} años habilitada para jugar en ${catObj.nombre} (categoría menor permitida entre Sub-6 y Sub-13).` };
+        }
+        return { tipo: 'warn', msg: `⚠️ Nota: El niño cumple ${edadAnio} años este año (supera ${catObj.nombre}). Jugar en categoría menor solo está permitido para niñas entre Sub-6 y Sub-13.` };
+      }
+      return null;
+    }
+
+    // ==================== INICIALIZACIÓN Y AUTH ====================
+    async function init() {
+      const { data: { session } } = await db.auth.getSession();
+      if (session) mostrarApp(session.user);
+      else {
+        document.getElementById('login-view').classList.remove('hidden');
+        document.getElementById('app-view').classList.add('hidden');
+      }
+    }
+
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errBox = document.getElementById('login-error');
+      errBox.classList.add('hidden');
+
+      const { data, error } = await db.auth.signInWithPassword({
+        email: document.getElementById('email').value,
+        password: document.getElementById('password').value
+      });
+
+      if (error) {
+        errBox.textContent = 'Error: ' + error.message;
+        errBox.classList.remove('hidden');
+      } else {
+        mostrarApp(data.user);
+      }
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', async () => {
+      await db.auth.signOut();
+      location.reload();
+    });
+
+    async function mostrarApp(user) {
+      currentUser = user;
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+
+      const { data: perfil } = await db.from('perfiles_usuario').select('*').eq('id', user.id).single();
+      currentPerfil = perfil;
+      esDirectiva = perfil && ['root', 'presidenta', 'secretario_general'].includes(perfil.rol);
+
+      const { data: ent } = await db.from('entrenadores').select('id').eq('perfil_id', user.id).maybeSingle();
+      currentEntrenadorId = ent ? ent.id : null;
+
+      document.getElementById('user-info').textContent = perfil
+        ? `${perfil.nombre_completo} • Rol: ${perfil.rol.toUpperCase()}`
+        : user.email;
+
+      if (!esDirectiva) {
+        document.getElementById('nav-pagos').classList.add('hidden');
+        document.getElementById('nav-equipo').classList.add('hidden');
+        document.getElementById('registro-jugador-card').classList.add('hidden');
+        document.getElementById('config-categorias-box').classList.add('hidden');
+      }
+
+      const hoy = hoyISO();
+      const hace7 = new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0];
+      document.getElementById('asis-fecha').value = hoy;
+      document.getElementById('conv-inicio').value = hace7;
+      document.getElementById('conv-fin').value = hoy;
+
+      const ahora = new Date();
+      document.getElementById('pago-mes').value = ahora.getMonth() + 1;
+      document.getElementById('pago-anio').value = ahora.getFullYear();
+      document.getElementById('pago-vencimiento').value = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-10`;
+
+      await cargarCategorias();
+      await cargarJugadores();
+    }
+
+    // ==================== NAVEGACIÓN DE PESTAÑAS ====================
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => {
+          if (b.dataset.tab === 'tab-ia') {
+            b.classList.remove('bg-indigo-600', 'text-white');
+            b.classList.add('bg-indigo-50', 'text-indigo-700');
+          } else {
+            b.classList.remove('bg-emerald-600', 'text-white');
+            b.classList.add('text-slate-600', 'hover:bg-slate-100');
+          }
+        });
+
+        if (btn.dataset.tab === 'tab-ia') {
+          btn.classList.remove('bg-indigo-50', 'text-indigo-700');
+          btn.classList.add('bg-indigo-600', 'text-white');
+        } else {
+          btn.classList.add('bg-emerald-600', 'text-white');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+        }
+
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+        const target = btn.dataset.tab;
+        document.getElementById(target).classList.remove('hidden');
+
+        if (target === 'tab-uniformes') cargarVistaUniformes();
+        if (target === 'tab-asistencia') cargarAsistencia();
+        if (target === 'tab-convocados') renderOpcionesCategoriasApoyo();
+        if (target === 'tab-pagos') cargarPagos();
+        if (target === 'tab-equipo') cargarEquipo();
+      });
+    });
+
+    // ==================== CATEGORÍAS ====================
+    async function cargarCategorias() {
+      const { data } = await db.from('categorias').select('*').order('orden').order('rama').order('equipo');
+      todasCategorias = data || [];
+      const activas = todasCategorias.filter(c => c.activa);
+
+      const selects = ['j-categoria', 'uni-categoria', 'asis-categoria', 'conv-categoria', 'edit-categoria', 'eq-categoria'];
+      selects.forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = activas.map(c => `<option value="${c.id}">${etiquetaCat(c)}</option>`).join('');
+        if (prev && activas.some(c => c.id === prev)) el.value = prev;
+      });
+
+      document.getElementById('filtro-categoria').innerHTML =
+        '<option value="">Todas las categorías activas</option>' +
+        activas.map(c => `<option value="${c.id}">${etiquetaCat(c)}</option>`).join('');
+
+      renderTogglesCategorias();
+      actualizarAvisoEdad(true);
+      renderOpcionesCategoriasApoyo();
+    }
+
+    function renderTogglesCategorias() {
+      const cont = document.getElementById('lista-categorias-toggle');
+      cont.innerHTML = todasCategorias.map(c => {
+        const puedeDividir = c.equipo === 'unico' && !c.es_institucional;
+        return `
+          <div class="flex items-center justify-between gap-2 p-2.5 border rounded-lg text-xs ${c.activa ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 text-slate-400'}">
+            <label class="flex items-center gap-2 cursor-pointer flex-1">
+              <input type="checkbox" ${c.activa ? 'checked' : ''} onchange="toggleCategoria('${c.id}', this.checked)" class="w-4 h-4 accent-emerald-600" />
+              <span class="font-semibold">${etiquetaCat(c)}</span>
+            </label>
+            ${puedeDividir ? `<button type="button" onclick="dividirCategoriaAB('${c.id}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold">Dividir A/B</button>` : ''}
+          </div>`;
+      }).join('');
+    }
+
+    window.toggleCategoria = async (catId, activa) => {
+      const { error } = await db.from('categorias').update({ activa }).eq('id', catId);
+      if (error) return alert('Error: ' + error.message);
+      await cargarCategorias();
+      await cargarVistaUniformes();
+    };
+
+    window.dividirCategoriaAB = async (catId) => {
+      const cat = todasCategorias.find(c => c.id === catId);
+      if (!cat) return;
+      if (!confirm(`¿Dividir "${etiquetaCat(cat)}" en Equipo A y Equipo B?`)) return;
+
+      const { error: errA } = await db.from('categorias').update({ equipo: 'A', activa: true }).eq('id', cat.id);
+      if (errA) return alert('Error: ' + errA.message);
+
+      const { error: errB } = await db.from('categorias').insert({
+        nombre: cat.nombre,
+        orden: cat.orden,
+        rama: cat.rama,
+        equipo: 'B',
+        titulares_en_cancha: cat.titulares_en_cancha,
+        max_suplentes: cat.max_suplentes,
+        activa: true,
+        es_institucional: cat.es_institucional
+      });
+      if (errB) return alert('Error: ' + errB.message);
+
+      await cargarCategorias();
+      await cargarJugadores();
+      await cargarVistaUniformes();
+    };
+
+    document.getElementById('nueva-cat-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await db.from('categorias').insert({
+        nombre: document.getElementById('nc-nombre').value.trim(),
+        equipo: document.getElementById('nc-equipo').value,
+        rama: document.getElementById('nc-rama').value,
+        orden: parseInt(document.getElementById('nc-orden').value, 10),
+        titulares_en_cancha: parseInt(document.getElementById('nc-titulares').value || '11', 10),
+        max_suplentes: 5,
+        activa: true
+      });
+      if (error) return alert('Error al crear categoría: ' + error.message);
+      e.target.reset();
+      await cargarCategorias();
+    });
+
+    function actualizarAvisoEdad(autoAjustarApto = false) {
+      const fecha = document.getElementById('j-fecha').value;
+      const sexo = document.getElementById('j-sexo').value;
+      const catId = document.getElementById('j-categoria').value;
+      const catObj = todasCategorias.find(c => c.id === catId);
+      const box = document.getElementById('edad-regla-info');
+
+      if (autoAjustarApto && catObj) {
+        document.getElementById('j-apto').checked = catObj.orden > 0;
+      }
+
+      const res = evaluarReglaEdadCategoria(fecha, sexo, catObj);
+      if (!res) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.textContent = res.msg;
+      const estilos = {
+        ok: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        warn: 'bg-amber-50 text-amber-800 border-amber-200',
+        info: 'bg-blue-50 text-blue-800 border-blue-200'
+      };
+      box.className = `mb-4 p-3 rounded-lg text-xs font-medium border ${estilos[res.tipo] || estilos.info}`;
+      box.classList.remove('hidden');
+    }
+
+    document.getElementById('j-categoria').addEventListener('change', () => actualizarAvisoEdad(true));
+    document.getElementById('j-fecha').addEventListener('change', () => actualizarAvisoEdad(false));
+    document.getElementById('j-sexo').addEventListener('change', () => actualizarAvisoEdad(false));
+
+    // ==================== PESTAÑA 1: JUGADORES ====================
+    async function cargarJugadores() {
+      const catFiltro = document.getElementById('filtro-categoria').value;
+      let query = db
+        .from('jugadores')
+        .select('*, categorias(nombre, rama, orden, equipo), tutores(nombre_completo, telefono_whatsapp)')
+        .eq('activo', true)
+        .order('numero_dorsal', { ascending: true });
+
+      if (catFiltro) query = query.eq('categoria_id', catFiltro);
+
+      const { data, error } = await query;
+      const tbody = document.getElementById('players-table');
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-red-600">${error.message}</td></tr>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">No hay jugadores registrados aún.</td></tr>`;
+        return;
+      }
+
+      jugadoresMap = {};
+      data.forEach(j => { jugadoresMap[j.id] = j; });
+
+      tbody.innerHTML = data.map(j => {
+        const regla = j.categorias ? evaluarReglaEdadCategoria(j.fecha_nacimiento, j.sexo || 'M', j.categorias) : null;
+        const badgeRegla = (regla && regla.tipo === 'ok')
+          ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Niña cat. menor</span>`
+          : '';
+
+        return `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold text-slate-900">${j.numero_dorsal ? '#' + j.numero_dorsal : '-'}</td>
+          <td class="p-3 font-medium">
+            ${j.nombre_completo}
+            <span class="ml-1 text-xs text-slate-400">(${j.sexo === 'F' ? 'Dama' : 'Varón'})</span>
+            ${badgeRegla}
+          </td>
+          <td class="p-3">${j.categorias ? etiquetaCat(j.categorias) : '-'}</td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${j.apto_competencia ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'}">
+              ${j.apto_competencia ? 'Apto jugar' : 'Aprendizaje'}
+            </span>
+          </td>
+          <td class="p-3">
+            <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${j.comet_habilitado ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+              ${j.comet_habilitado ? 'Habilitado' : 'Pendiente'}
+            </span>
+          </td>
+          <td class="p-3">${j.tiene_uniforme ? '✅ Sí (' + (j.talla_uniforme || 'S/T') + ')' : '⏳ Falta (' + (j.talla_uniforme || 'S/T') + ')'}</td>
+          <td class="p-3 text-slate-600">${j.tutores?.nombre_completo || ''} <span class="text-xs text-slate-400">(${j.tutores?.telefono_whatsapp || ''})</span></td>
+          <td class="p-3">
+            ${esDirectiva ? `<button onclick="abrirModalEditar('${j.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-semibold">Editar</button>` : '-'}
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    document.getElementById('filtro-categoria').addEventListener('change', cargarJugadores);
+
+    document.getElementById('player-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('form-alert');
+      alertBox.classList.add('hidden');
+
+      const { data: tutor, error: errTutor } = await db
+        .from('tutores')
+        .insert({
+          nombre_completo: document.getElementById('t-nombre').value.trim(),
+          telefono_whatsapp: document.getElementById('t-whatsapp').value.trim()
+        })
+        .select()
+        .single();
+
+      if (errTutor) return mostrarAlerta(alertBox, 'Error al guardar tutor: ' + errTutor.message, false);
+
+      const dorsalVal = document.getElementById('j-dorsal').value;
+      const { error: errJug } = await db.from('jugadores').insert({
+        nombre_completo: document.getElementById('j-nombre').value.trim(),
+        sexo: document.getElementById('j-sexo').value,
+        fecha_nacimiento: document.getElementById('j-fecha').value,
+        categoria_id: document.getElementById('j-categoria').value,
+        tutor_id: tutor.id,
+        apto_competencia: document.getElementById('j-apto').checked,
+        numero_dorsal: dorsalVal ? parseInt(dorsalVal, 10) : null,
+        comet_habilitado: document.getElementById('j-comet').checked,
+        comet_codigo: document.getElementById('j-comet-cod').value.trim() || null,
+        tiene_uniforme: document.getElementById('j-uniforme').checked,
+        talla_uniforme: document.getElementById('j-talla').value.trim() || null
+      });
+
+      if (errJug) return mostrarAlerta(alertBox, errJug.message, false);
+
+      mostrarAlerta(alertBox, 'Jugador/a registrado correctamente.', true);
+      e.target.reset();
+      actualizarAvisoEdad(true);
+      await cargarJugadores();
+    });
+
+    // ==================== PESTAÑA 2: UNIFORMES Y MAPA DE DORSALES ====================
+    document.getElementById('uni-categoria').addEventListener('change', cargarVistaUniformes);
+
+    async function cargarVistaUniformes() {
+      const catId = document.getElementById('uni-categoria').value;
+      if (!catId) return;
+
+      const catObj = todasCategorias.find(c => c.id === catId);
+      document.getElementById('institucional-banner').classList.toggle('hidden', !(catObj && catObj.es_institucional));
+      document.getElementById('dorsal-detalle-box').classList.add('hidden');
+
+      const { data: mapa, error: errMapa } = await db.rpc('obtener_mapa_dorsales', { p_categoria_id: catId });
+      const grid = document.getElementById('dorsales-grid');
+
+      if (errMapa) {
+        grid.innerHTML = `<div class="col-span-full text-red-600 text-sm">${errMapa.message}</div>`;
+      } else {
+        grid.innerHTML = (mapa || []).map(item => {
+          let cls = 'bg-emerald-50 text-emerald-800 border-emerald-300 hover:bg-emerald-100';
+          if (item.estado === 'ocupado_actual') cls = 'bg-red-500 text-white border-red-600';
+          if (item.estado === 'bloqueado_contigua') cls = 'bg-amber-400 text-slate-900 border-amber-500';
+
+          return `
+            <button type="button"
+              onclick="verDetalleDorsal(${item.dorsal}, '${item.estado}', '${(item.jugador_nombre || '').replace(/'/g, '')}', '${(item.categoria_nombre || '').replace(/'/g, '')}')"
+              class="h-10 rounded-lg border text-xs font-bold flex items-center justify-center transition ${cls}">
+              ${item.dorsal}
+            </button>`;
+        }).join('');
+      }
+
+      const { data: jugs } = await db
+        .from('jugadores')
+        .select('*, categorias(nombre, rama, equipo)')
+        .eq('categoria_id', catId)
+        .eq('activo', true)
+        .order('tiene_uniforme', { ascending: true })
+        .order('numero_dorsal', { ascending: true });
+
+      jugadoresCategoriaUniforme = jugs || [];
+      jugadoresCategoriaUniforme.forEach(j => { jugadoresMap[j.id] = j; });
+
+      const faltan = jugadoresCategoriaUniforme.filter(j => !j.tiene_uniforme).length;
+      document.getElementById('uni-resumen').textContent =
+        `Total en categoría: ${jugadoresCategoriaUniforme.length} • Con uniforme: ${jugadoresCategoriaUniforme.length - faltan} • Pendientes de pedido: ${faltan}`;
+
+      const tbody = document.getElementById('uni-table');
+      if (jugadoresCategoriaUniforme.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">No hay jugadores en esta categoría.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = jugadoresCategoriaUniforme.map(j => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold">${j.numero_dorsal ? '#' + j.numero_dorsal : '<span class="text-slate-400 font-normal">Sin dorsal</span>'}</td>
+          <td class="p-3 font-medium">${j.nombre_completo}</td>
+          <td class="p-3">${j.talla_uniforme || '<span class="text-slate-400">Sin talla</span>'}</td>
+          <td class="p-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${j.tiene_uniforme ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
+              ${j.tiene_uniforme ? 'Entregado' : 'Pendiente de pedido'}
+            </span>
+          </td>
+          <td class="p-3">
+            ${esDirectiva ? `<button onclick="abrirModalEditar('${j.id}')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Asignar / Editar</button>` : '-'}
+          </td>
+        </tr>`).join('');
+    }
+
+    window.verDetalleDorsal = (num, estado, jugador, cat) => {
+      const box = document.getElementById('dorsal-detalle-box');
+      box.classList.remove('hidden');
+      if (estado === 'libre') box.innerHTML = `✅ <strong>Dorsal #${num} está LIBRE</strong>.`;
+      else if (estado === 'ocupado_actual') box.innerHTML = `🔴 <strong>Dorsal #${num} ocupado</strong> en esta categoría por <strong>${jugador}</strong>.`;
+      else box.innerHTML = `🟠 <strong>Dorsal #${num} bloqueado</strong> porque ya lo usa <strong>${jugador}</strong> en <strong>${cat}</strong>.`;
+    };
+
+    document.getElementById('btn-copiar-pedido').addEventListener('click', () => {
+      const catSel = document.getElementById('uni-categoria');
+      const catNombre = catSel.options[catSel.selectedIndex]?.text || '';
+      const pendientes = jugadoresCategoriaUniforme.filter(j => !j.tiene_uniforme);
+
+      let txt = `👕 *PEDIDO DE UNIFORMES - ${catNombre}*\n\n`;
+      if (pendientes.length === 0) txt += 'Todos los jugadores de esta categoría ya cuentan con uniforme.';
+      else {
+        pendientes.forEach((j, i) => {
+          txt += `${i + 1}. ${j.numero_dorsal ? '#' + j.numero_dorsal : 'Sin #'} - ${j.nombre_completo} (${j.talla_uniforme ? 'Talla ' + j.talla_uniforme : 'Talla pendiente'})\n`;
+        });
+      }
+      navigator.clipboard.writeText(txt);
+      alert('Lista de pedido copiada.');
+    });
+
+    // ==================== MODAL EDITAR JUGADOR ====================
+    window.abrirModalEditar = (id) => {
+      const j = jugadoresMap[id];
+      if (!j) return;
+      document.getElementById('edit-error').classList.add('hidden');
+      document.getElementById('edit-id').value = j.id;
+      document.getElementById('edit-titulo').textContent = `Editar: ${j.nombre_completo}`;
+      document.getElementById('edit-categoria').value = j.categoria_id;
+      document.getElementById('edit-sexo').value = j.sexo || 'M';
+      document.getElementById('edit-dorsal').value = j.numero_dorsal || '';
+      document.getElementById('edit-talla').value = j.talla_uniforme || '';
+      document.getElementById('edit-apto').checked = j.apto_competencia !== false;
+      document.getElementById('edit-uniforme').checked = !!j.tiene_uniforme;
+      document.getElementById('edit-comet').checked = !!j.comet_habilitado;
+      document.getElementById('edit-modal').classList.remove('hidden');
+    };
+    window.cerrarModal = () => document.getElementById('edit-modal').classList.add('hidden');
+
+    document.getElementById('btn-guardar-edicion').addEventListener('click', async () => {
+      const id = document.getElementById('edit-id').value;
+      const errBox = document.getElementById('edit-error');
+      errBox.classList.add('hidden');
+
+      const dorsalVal = document.getElementById('edit-dorsal').value;
+      const { error } = await db.from('jugadores').update({
+        categoria_id: document.getElementById('edit-categoria').value,
+        sexo: document.getElementById('edit-sexo').value,
+        numero_dorsal: dorsalVal ? parseInt(dorsalVal, 10) : null,
+        talla_uniforme: document.getElementById('edit-talla').value.trim() || null,
+        apto_competencia: document.getElementById('edit-apto').checked,
+        tiene_uniforme: document.getElementById('edit-uniforme').checked,
+        comet_habilitado: document.getElementById('edit-comet').checked
+      }).eq('id', id);
+
+      if (error) {
+        errBox.textContent = error.message;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      cerrarModal();
+      await cargarJugadores();
+      await cargarVistaUniformes();
+    });
+
+    // ==================== PESTAÑA 3: ASISTENCIA DIARIA ====================
+    document.getElementById('btn-cargar-asis').addEventListener('click', cargarAsistencia);
+
+    async function cargarAsistencia() {
+      const catId = document.getElementById('asis-categoria').value;
+      const fecha = document.getElementById('asis-fecha').value;
+      const contenedor = document.getElementById('asis-lista');
+      document.getElementById('asis-alert').classList.add('hidden');
+
+      if (!catId || !fecha) return;
+
+      const { data: jugadores } = await db
+        .from('jugadores')
+        .select('id, nombre_completo, numero_dorsal, apto_competencia')
+        .eq('categoria_id', catId)
+        .eq('activo', true)
+        .order('nombre_completo');
+
+      if (!jugadores || jugadores.length === 0) {
+        contenedor.innerHTML = '<div class="p-6 text-center text-slate-400 text-sm">No hay jugadores activos en esta categoría.</div>';
+        return;
+      }
+
+      const { data: existentes } = await db
+        .from('asistencias')
+        .select('*')
+        .eq('fecha', fecha)
+        .in('jugador_id', jugadores.map(j => j.id));
+
+      const mapa = {};
+      (existentes || []).forEach(a => { mapa[a.jugador_id] = a; });
+
+      contenedor.innerHTML = jugadores.map(j => {
+        const reg = mapa[j.id];
+        const est = reg ? reg.estado : 'presente';
+        const obs = reg ? (reg.observacion || '') : '';
+        return `
+          <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white hover:bg-slate-50" data-jugador-id="${j.id}">
+            <div class="font-medium text-slate-800">
+              <span class="inline-block w-9 text-xs font-bold text-slate-500">${j.numero_dorsal ? '#' + j.numero_dorsal : '--'}</span>
+              ${j.nombre_completo}
+              ${!j.apto_competencia ? '<span class="ml-2 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">Aprendizaje</span>' : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <select class="asis-estado px-3 py-1.5 border rounded-lg text-sm bg-white font-medium">
+                <option value="presente" ${est === 'presente' ? 'selected' : ''}>✅ Presente (Puntual)</option>
+                <option value="justificado_colegio" ${est === 'justificado_colegio' ? 'selected' : ''}>🏫 Permiso Colegio</option>
+                <option value="tarde" ${est === 'tarde' ? 'selected' : ''}>⏰ Tarde</option>
+                <option value="ausente" ${est === 'ausente' ? 'selected' : ''}>❌ Ausente</option>
+              </select>
+              <input type="text" class="asis-obs px-3 py-1.5 border rounded-lg text-sm w-48" placeholder="Nota / actividad escolar..." value="${obs.replace(/"/g, '&quot;')}" />
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    document.getElementById('btn-guardar-asis').addEventListener('click', async () => {
+      const fecha = document.getElementById('asis-fecha').value;
+      const alertBox = document.getElementById('asis-alert');
+      const filas = document.querySelectorAll('#asis-lista [data-jugador-id]');
+      if (filas.length === 0) return;
+
+      const registros = Array.from(filas).map(f => ({
+        jugador_id: f.dataset.jugadorId,
+        entrenador_id: currentEntrenadorId,
+        fecha: fecha,
+        estado: f.querySelector('.asis-estado').value,
+        observacion: f.querySelector('.asis-obs').value.trim() || null
+      }));
+
+      const { error } = await db.from('asistencias').upsert(registros, { onConflict: 'jugador_id,fecha' });
+      if (error) return mostrarAlerta(alertBox, 'Error al guardar: ' + error.message, false);
+      mostrarAlerta(alertBox, `Asistencia del ${fecha} guardada (${registros.length} jugadores).`, true);
+    });
+
+    // ==================== PESTAÑA 4: CONVOCADOS + IA ====================
+    document.getElementById('conv-categoria').addEventListener('change', renderOpcionesCategoriasApoyo);
+
+    function renderOpcionesCategoriasApoyo() {
+      const principalId = document.getElementById('conv-categoria').value;
+      const principal = todasCategorias.find(c => c.id === principalId);
+      const cont = document.getElementById('conv-extras-container');
+      const titulo = document.getElementById('conv-extras-titulo');
+      if (!principal || !cont) return;
+
+      titulo.textContent = (principal.equipo === 'A' || principal.equipo === 'B')
+        ? `Refuerzos permitidos (solo Línea Equipo ${principal.equipo} o Único):`
+        : 'Refuerzos permitidos desde categorías inferiores:';
+
+      const menores = todasCategorias
+        .filter(c => c.activa && c.id !== principalId && c.orden < principal.orden
+          && (principal.rama === 'mixto' || c.rama === principal.rama || c.rama === 'mixto')
+          && (principal.equipo === 'unico' || c.equipo === 'unico' || c.equipo === principal.equipo)
+        )
+        .sort((a, b) => b.orden - a.orden);
+
+      if (menores.length === 0) {
+        cont.innerHTML = '<span class="text-xs text-slate-400">No hay categorías inferiores compatibles configuradas para esta línea.</span>';
+        return;
+      }
+
+      const ordenInmediatoInferior = menores[0].orden;
+      cont.innerHTML = menores.map(c => {
+        const preChecked = (c.orden === ordenInmediatoInferior) || (principal.orden === 1 && c.orden === -1);
+        return `
+          <label class="flex items-center gap-1.5 px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold cursor-pointer hover:bg-emerald-50">
+            <input type="checkbox" value="${c.id}" class="conv-extra-chk w-3.5 h-3.5 accent-emerald-600" ${preChecked ? 'checked' : ''} />
+            ${etiquetaCat(c)}
+          </label>`;
+      }).join('');
+    }
+
+    document.getElementById('btn-generar-conv').addEventListener('click', async () => {
+      const catPrincipalId = document.getElementById('conv-categoria').value;
+      const extras = Array.from(document.querySelectorAll('.conv-extra-chk:checked')).map(el => el.value);
+      const categoriasIds = [catPrincipalId, ...extras];
+
+      const inicio = document.getElementById('conv-inicio').value;
+      const fin = document.getElementById('conv-fin').value;
+      const minimo = parseInt(document.getElementById('conv-minimo').value || '0', 10);
+      const cupoVal = document.getElementById('conv-cupo').value;
+      const reqComet = document.getElementById('conv-req-comet').checked;
+
+      document.getElementById('conv-ia-box').classList.add('hidden');
+
+      const { data, error } = await db.rpc('generar_lista_convocados', {
+        p_categoria_principal_id: catPrincipalId,
+        p_categorias_ids: categoriasIds,
+        p_fecha_inicio: inicio,
+        p_fecha_fin: fin,
+        p_minimo_asistencias: minimo,
+        p_cupo_maximo: cupoVal ? parseInt(cupoVal, 10) : null,
+        p_requerir_comet: reqComet
+      });
+
+      const tbody = document.getElementById('conv-table');
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-red-600">${error.message}</td></tr>`;
+        return;
+      }
+
+      ultimaListaConvocados = data || [];
+      const hayDatos = ultimaListaConvocados.length > 0;
+      document.getElementById('btn-copiar-conv').classList.toggle('hidden', !hayDatos);
+      document.getElementById('btn-ia-conv').classList.toggle('hidden', !hayDatos);
+
+      if (!hayDatos) {
+        tbody.innerHTML = `<tr><td colspan="8" class="p-4 text-center text-slate-400">Sin jugadores aptos para competencia en las categorías seleccionadas.</td></tr>`;
+        return;
+      }
+
+      const colorEstado = (est) => {
+        if (est.includes('CONVOCADO (EN CUPO)')) return 'bg-emerald-100 text-emerald-800';
+        if (est.includes('LISTA DE ESPERA')) return 'bg-blue-100 text-blue-800';
+        if (est.includes('SIN COMET')) return 'bg-amber-100 text-amber-800';
+        return 'bg-slate-100 text-slate-600';
+      };
+
+      tbody.innerHTML = ultimaListaConvocados.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-semibold text-slate-500">${r.posicion_ranking}</td>
+          <td class="p-3 font-bold">${r.numero_dorsal ? '#' + r.numero_dorsal : '-'}</td>
+          <td class="p-3 font-medium">
+            ${r.nombre_completo}
+            ${r.es_refuerzo ? '<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Refuerzo</span>' : ''}
+          </td>
+          <td class="p-3 text-xs font-semibold text-slate-600">${r.categoria_origen}</td>
+          <td class="p-3">${r.comet_habilitado ? '✅ Sí' : '⚠️ No'}</td>
+          <td class="p-3 font-bold text-emerald-700">${r.asistencias_validas}</td>
+          <td class="p-3 text-red-600">${r.faltas_o_retrasos}</td>
+          <td class="p-3">
+            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${colorEstado(r.estado_convocatoria)}">
+              ${r.estado_convocatoria}
+            </span>
+          </td>
+        </tr>`).join('');
+    });
+
+    document.getElementById('btn-copiar-conv').addEventListener('click', () => {
+      const catSelect = document.getElementById('conv-categoria');
+      const catNombre = catSelect.options[catSelect.selectedIndex]?.text || '';
+      const convocados = ultimaListaConvocados.filter(r => r.estado_convocatoria === 'CONVOCADO (EN CUPO)');
+
+      let texto = `⚽ *LISTA DE CONVOCADOS - ${catNombre}*\n\n`;
+      if (convocados.length === 0) texto += 'Ningún jugador cumplió todos los requisitos aún.';
+      else {
+        convocados.forEach((c, i) => {
+          const etiquetaRef = c.es_refuerzo ? ` [Refuerzo ${c.categoria_origen}]` : '';
+          texto += `${i + 1}. ${c.nombre_completo} ${c.numero_dorsal ? '(#' + c.numero_dorsal + ')' : ''}${etiquetaRef}\n`;
+        });
+      }
+      navigator.clipboard.writeText(texto);
+      alert('Lista copiada.');
+    });
+
+    document.getElementById('btn-ia-conv').addEventListener('click', async () => {
+      const catSelect = document.getElementById('conv-categoria');
+      const catNombre = catSelect.options[catSelect.selectedIndex]?.text || '';
+      const box = document.getElementById('conv-ia-box');
+      const txtEl = document.getElementById('conv-ia-texto');
+
+      box.classList.remove('hidden');
+      txtEl.textContent = '✨ Redactando comunicado con Google AI...';
+
+      try {
+        const prompt = `Eres el coordinador deportivo de un club de fútbol formativo. Redacta un mensaje corto, claro y motivador para enviar por WhatsApp al grupo de padres y jugadores de la categoría "${catNombre}".
+Datos de evaluación de asistencia de la semana:
+${JSON.stringify(ultimaListaConvocados, null, 2)}
+
+Instrucciones:
+1. Lista numerada de los CONVOCADOS (EN CUPO) con su dorsal y aclarando si alguno va como refuerzo de categoría menor.
+2. Si hay jugadores en "LISTA DE ESPERA (CUPO LLENO)", menciónalos con tacto como suplentes atentos.
+3. Si hay jugadores en "CUMPLE ASISTENCIA (SIN COMET)", agrega una breve nota al final recordando que deben regularizar su registro COMET con la directiva para poder ser habilitados en cancha.
+4. Usa formato limpio de WhatsApp (negritas con un solo asterisco *texto*) sin exagerar con emojis.`;
+
+        txtEl.textContent = await llamarGemini(prompt);
+      } catch (err) {
+        txtEl.textContent = 'Error: ' + err.message;
+      }
+    });
+
+    // ==================== PESTAÑA 5: PAGOS Y WHATSAPP (+ IA) ====================
+    document.getElementById('btn-cargar-pagos').addEventListener('click', cargarPagos);
+
+    document.getElementById('btn-generar-mes').addEventListener('click', async () => {
+      const mes = parseInt(document.getElementById('pago-mes').value, 10);
+      const anio = parseInt(document.getElementById('pago-anio').value, 10);
+      const monto = parseFloat(document.getElementById('pago-monto').value || '0');
+      const vencimiento = document.getElementById('pago-vencimiento').value;
+      const alertBox = document.getElementById('pagos-alert');
+
+      const { data: jugadores } = await db.from('jugadores').select('id').eq('activo', true);
+      if (!jugadores || jugadores.length === 0) {
+        return mostrarAlerta(alertBox, 'No hay jugadores activos para generar cuotas.', false);
+      }
+
+      const filas = jugadores.map(j => ({
+        jugador_id: j.id,
+        mes,
+        anio,
+        monto,
+        fecha_vencimiento: vencimiento,
+        estado: 'pendiente'
+      }));
+
+      const { error } = await db.from('pagos').upsert(filas, { onConflict: 'jugador_id,mes,anio', ignoreDuplicates: true });
+      if (error) return mostrarAlerta(alertBox, 'Error: ' + error.message, false);
+      mostrarAlerta(alertBox, `Cuotas de ${MESES[mes]} ${anio} generadas.`, true);
+      await cargarPagos();
+    });
+
+    async function cargarPagos() {
+      const mes = parseInt(document.getElementById('pago-mes').value, 10);
+      const anio = parseInt(document.getElementById('pago-anio').value, 10);
+      const tbody = document.getElementById('pagos-table');
+
+      const { data, error } = await db
+        .from('pagos')
+        .select('*, jugadores(nombre_completo, categorias(nombre, rama, equipo), tutores(nombre_completo, telefono_whatsapp))')
+        .eq('mes', mes)
+        .eq('anio', anio)
+        .order('estado', { ascending: false });
+
+      if (error) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-red-600">${error.message}</td></tr>`;
+        return;
+      }
+      if (!data || data.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay cuotas generadas para ${MESES[mes]} ${anio}. Haz clic en "Generar Cuotas".</td></tr>`;
+        return;
+      }
+
+      const hoy = hoyISO();
+      pagosMap = {};
+
+      tbody.innerHTML = data.map(p => {
+        const estaAtrasado = p.estado !== 'pagado' && p.fecha_vencimiento < hoy;
+        pagosMap[p.id] = { ...p, estaAtrasado };
+
+        const estadoMostrar = p.estado === 'pagado' ? 'PAGADO' : (estaAtrasado ? 'ATRASADO' : 'PENDIENTE');
+        const badge = p.estado === 'pagado'
+          ? 'bg-emerald-100 text-emerald-800'
+          : (estaAtrasado ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800');
+
+        const jug = p.jugadores?.nombre_completo || '-';
+        const cat = p.jugadores?.categorias ? etiquetaCat(p.jugadores.categorias) : '';
+        const tut = p.jugadores?.tutores?.nombre_completo || '-';
+        const tel = p.jugadores?.tutores?.telefono_whatsapp || '';
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3">
+              <div class="font-medium">${jug}</div>
+              <div class="text-xs text-slate-400">${cat}</div>
+            </td>
+            <td class="p-3 text-slate-600">
+              <div>${tut}</div>
+              <div class="text-xs text-slate-400">${tel}</div>
+            </td>
+            <td class="p-3 font-semibold">Bs. ${p.monto}</td>
+            <td class="p-3 text-xs">${p.fecha_vencimiento}</td>
+            <td class="p-3">
+              <span class="px-2 py-0.5 rounded-full text-xs font-bold ${badge}">${estadoMostrar}</span>
+              ${p.reportado_tutor && p.estado !== 'pagado' ? '<div class="text-[11px] text-slate-400 mt-1">Avisado por WA</div>' : ''}
+            </td>
+            <td class="p-3">
+              ${p.estado === 'pagado'
+                ? `<span class="text-xs text-emerald-700 font-medium">Cobrado (${p.metodo_pago || 'ok'}) • ${p.fecha_pago || ''}</span>`
+                : `<div class="flex flex-wrap gap-1.5">
+                    <button onclick="registrarCobro('${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+                      Cobrar
+                    </button>
+                    <button onclick="enviarWhatsApp('${p.id}', false)" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+                      WhatsApp
+                    </button>
+                    <button onclick="enviarWhatsApp('${p.id}', true)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg" title="Redactar mensaje personalizado con Google AI">
+                      ✨ IA + WA
+                    </button>
+                  </div>`
+              }
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    window.registrarCobro = async (pagoId) => {
+      const metodo = prompt('Método de pago (escribe: efectivo, qr o transferencia):', 'efectivo');
+      if (!metodo) return;
+      const metodoLimpio = metodo.trim().toLowerCase();
+      if (!['efectivo', 'qr', 'transferencia'].includes(metodoLimpio)) {
+        alert('Método no válido. Usa: efectivo, qr o transferencia.');
+        return;
+      }
+
+      const { error } = await db.from('pagos').update({
+        estado: 'pagado',
+        fecha_pago: hoyISO(),
+        metodo_pago: metodoLimpio,
+        cobrado_por: currentUser.id
+      }).eq('id', pagoId);
+
+      if (error) alert('Error al cobrar: ' + error.message);
+      else await cargarPagos();
+    };
+
+    window.enviarWhatsApp = async (pagoId, usarIA) => {
+      const p = pagosMap[pagoId];
+      if (!p) return;
+
+      const telLimpio = (p.jugadores?.tutores?.telefono_whatsapp || '').replace(/\D/g, '');
+      if (!telLimpio) return alert('El tutor no tiene número de WhatsApp válido.');
+
+      const tutor = p.jugadores?.tutores?.nombre_completo || 'Tutor';
+      const jugador = p.jugadores?.nombre_completo || 'el jugador';
+      const cat = p.jugadores?.categorias ? etiquetaCat(p.jugadores.categorias) : '';
+
+      let mensaje = '';
+      if (usarIA) {
+        try {
+          const prompt = `Redacta un mensaje breve, respetuoso y cercano de WhatsApp de parte de la directiva (Presidencia y Secretaría General) de un club de fútbol formativo para el tutor "${tutor}".
+Detalles:
+- Jugador/a: ${jugador} (${cat})
+- Mes adeudado: ${MESES[p.mes]} ${p.anio}
+- Monto: Bs. ${p.monto}
+- Fecha de vencimiento: ${p.fecha_vencimiento}
+- Situación: ${p.estaAtrasado ? 'Cuota vencida con retraso' : 'Cuota pendiente próxima a vencer'}
+- Ya se le envió un aviso previo: ${p.reportado_tutor ? 'Sí' : 'No'}
+
+Devuelve únicamente el texto listo para enviar por WhatsApp (sin saludos extra ni explicaciones).`;
+          mensaje = await llamarGemini(prompt);
+        } catch (err) {
+          alert(err.message);
+          return;
+        }
+      } else {
+        const estadoTxt = p.estaAtrasado ? 'se encuentra con retraso' : 'se encuentra pendiente';
+        mensaje = `Hola ${tutor}, le saludamos de la directiva del club de fútbol. Le recordamos amablemente que la mensualidad de *${MESES[p.mes]} ${p.anio}* correspondiente a *${jugador}* (Bs. ${p.monto}) ${estadoTxt}. Por favor comunicarse con Presidencia o Secretaría General para regularizarla. ¡Muchas gracias por su apoyo!`;
+      }
+
+      await db.from('pagos').update({
+        reportado_tutor: true,
+        estado: p.estaAtrasado ? 'atrasado' : 'pendiente'
+      }).eq('id', pagoId);
+
+      window.open(`https://wa.me/${telLimpio}?text=${encodeURIComponent(mensaje.trim())}`, '_blank');
+      await cargarPagos();
+    };
+
+    // ==================== PESTAÑA 6: ENTRENADORES Y DIRECTIVA ====================
+    document.getElementById('equipo-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('equipo-alert');
+      alertBox.classList.add('hidden');
+
+      const rol = document.getElementById('eq-rol').value;
+      const catId = rol === 'entrenador' ? document.getElementById('eq-categoria').value : null;
+
+      const { data, error } = await db.rpc('vincular_personal_club', {
+        p_correo: document.getElementById('eq-correo').value,
+        p_nombre: document.getElementById('eq-nombre').value,
+        p_rol: rol,
+        p_telefono: document.getElementById('eq-telefono').value || null,
+        p_categoria_id: catId
+      });
+
+      if (error) return mostrarAlerta(alertBox, error.message, false);
+      mostrarAlerta(alertBox, data || 'Vinculado correctamente.', true);
+      e.target.reset();
+      await cargarEquipo();
+    });
+
+    async function cargarEquipo() {
+      const { data: perfiles } = await db.from('perfiles_usuario').select('*').eq('activo', true).order('creado_en');
+      const { data: ents } = await db.from('entrenadores').select('perfil_id, categorias(nombre, rama, equipo)');
+
+      const catPorPerfil = {};
+      (ents || []).forEach(e => {
+        if (e.perfil_id && e.categorias) catPorPerfil[e.perfil_id] = etiquetaCat(e.categorias);
+      });
+
+      const tbody = document.getElementById('equipo-table');
+      tbody.innerHTML = (perfiles || []).map(p => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-medium">${p.nombre_completo}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 uppercase">${p.rol.replace('_', ' ')}</span></td>
+          <td class="p-3 text-slate-600">${catPorPerfil[p.id] || 'Todas (Directiva)'}</td>
+          <td class="p-3 text-slate-500">${p.telefono || '-'}</td>
+        </tr>`).join('');
+    }
+
+    // ==================== PESTAÑA 7: ASISTENTE GOOGLE AI ====================
+    document.getElementById('btn-enviar-ia').addEventListener('click', () => {
+      const q = document.getElementById('ia-prompt-input').value.trim();
+      if (q) ejecutarConsultaIA(q);
+    });
+
+    window.ejecutarConsultaIA = async (pregunta) => {
+      const box = document.getElementById('ia-respuesta-box');
+      const txtEl = document.getElementById('ia-respuesta-texto');
+      box.classList.remove('hidden');
+      txtEl.textContent = '✨ Analizando datos del club en Supabase con Google AI...';
+
+      try {
+        const mesActual = new Date().getMonth() + 1;
+        const anioActual = new Date().getFullYear();
+
+        const [{ data: jugs }, { data: pagos }] = await Promise.all([
+          db.from('jugadores').select('nombre_completo, sexo, apto_competencia, comet_habilitado, tiene_uniforme, talla_uniforme, numero_dorsal, categorias(nombre, rama, equipo), tutores(nombre_completo, telefono_whatsapp)').eq('activo', true),
+          db.from('pagos').select('mes, anio, monto, estado, fecha_vencimiento, jugadores(nombre_completo, tutores(nombre_completo))').eq('mes', mesActual).eq('anio', anioActual)
+        ]);
+
+        const contexto = {
+          fecha_hoy: hoyISO(),
+          total_jugadores_activos: (jugs || []).length,
+          jugadores: (jugs || []).map(j => ({
+            nombre: j.nombre_completo,
+            categoria: j.categorias ? etiquetaCat(j.categorias) : '-',
+            apto_competencia: j.apto_competencia,
+            comet_habilitado: j.comet_habilitado,
+            tiene_uniforme: j.tiene_uniforme,
+            talla: j.talla_uniforme,
+            dorsal: j.numero_dorsal,
+            tutor: j.tutores?.nombre_completo
+          })),
+          pagos_mes_actual: pagos || []
+        };
+
+        const prompt = `Eres el asistente inteligente de gestión de un club de fútbol. Responde en español de forma clara, concreta y estructurada usando los siguientes datos reales del club:
+${JSON.stringify(contexto)}
+
+Consulta del usuario: ${pregunta}`;
+
+        txtEl.textContent = await llamarGemini(prompt);
+      } catch (err) {
+        txtEl.textContent = 'Error: ' + err.message;
+      }
+    };
+
+    function mostrarAlerta(box, msg, ok) {
+      box.textContent = msg;
+      box.className = `mb-4 p-3 rounded-lg text-sm border ${
+        ok ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'
+      }`;
+      box.classList.remove('hidden');
+    }
+
+    init();
+  </script>
+</body>
+</html>
