@@ -6,13 +6,12 @@
   <meta name="theme-color" content="#059669" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./iconkanu.png" />
-<link rel="apple-touch-icon" href="./iconkanu.png" />
-  <link rel="apple-touch-icon" href="[https://cdn-icons-png.flaticon.com/512/53/53283.png](https://cdn-icons-png.flaticon.com/512/53/53283.png)" />
+  <link rel="apple-touch-icon" href="./iconkanu.png" />
   <title>Club Deportivo Kanú - Sistema de Gestión</title>
-  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
   <link rel="stylesheet" href="./estilos.css" />
-  <script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
+    .hidden { display: none !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media print {
@@ -1053,8 +1052,8 @@
     // =========================================================================
     // PEGA AQUÍ TUS LLAVES DE SUPABASE
     // =========================================================================
-    const SUPABASE_URL = 'TU_SUPABASE_URL';
-    const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
+    const SUPABASE_URL = 'https://kpaeykzqrtpovrjxayjn.supabase.co';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwYWV5a3pxcnRwb3ZyanhheWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODkzNjgsImV4cCI6MjExMjY2NTM2OH0.4Jp1xO07c6CQ0U2wUSsw3OweDq3IHNS1o8k0lK5jM3U';
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
