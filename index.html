@@ -3,16 +3,23 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Gestión - Club de Fútbol</title>
+  <title>Sistema de Gestión - Club Deportivo Kanú</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    @media print {
+      body * { visibility: hidden; }
+      #recibo-imprimible, #recibo-imprimible * { visibility: visible; }
+      #recibo-imprimible { position: fixed; left: 0; top: 0; width: 100%; border: none !important; box-shadow: none !important; }
+    }
+  </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen">
 
   <!-- ==================== LOGIN ==================== -->
   <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
     <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md border border-slate-200">
-      <h1 class="text-2xl font-bold text-slate-900 mb-1">Acceso al Club</h1>
+      <h1 class="text-2xl font-bold text-slate-900 mb-1">Club Deportivo Kanú</h1>
       <p class="text-sm text-slate-500 mb-6">Inicia sesión con tu cuenta autorizada</p>
 
       <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200"></div>
@@ -38,7 +45,7 @@
     <header class="bg-slate-900 text-white px-4 md:px-6 py-4">
       <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 class="text-xl font-bold">Sistema del Club</h1>
+          <h1 class="text-xl font-bold">Club Deportivo Kanú</h1>
           <p id="user-info" class="text-xs text-slate-300"></p>
         </div>
         <div class="flex items-center gap-2">
@@ -68,7 +75,7 @@
           Lista de Convocados
         </button>
         <button id="nav-pagos" data-tab="tab-pagos" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
-          Pagos y WhatsApp
+          Pagos y Comprobantes
         </button>
         <button id="nav-equipo" data-tab="tab-equipo" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
           Entrenadores y Roles
@@ -388,13 +395,31 @@
         </section>
       </div>
 
-      <!-- ==================== PESTAÑA 5: PAGOS Y WHATSAPP ==================== -->
+      <!-- ==================== PESTAÑA 5: PAGOS Y COMPROBANTES ==================== -->
       <div id="tab-pagos" class="tab-panel hidden space-y-6">
+
+        <!-- TARIFA OFICIAL DE MENSUALIDAD (CAMBIO ÚNICO SOLO ROOT / PRESIDENTE) -->
+        <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <div class="text-xs font-bold uppercase text-slate-400">Tarifa Oficial de Mensualidad del Club</div>
+            <div class="flex items-center gap-3 mt-1">
+              <span id="tarifa-monto-display" class="text-2xl font-extrabold text-slate-900">Bs. --</span>
+              <span id="tarifa-estado-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600"></span>
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+              Los niños con falta mayor a <strong>2 semanas o 10 días hábiles</strong> quedan automáticamente exentos de cobro en ese mes.
+            </p>
+          </div>
+
+          <div id="tarifa-accion-box"></div>
+        </section>
+
+        <!-- GESTIÓN DE CUOTAS MENSUALES -->
         <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold mb-4">Control de Mensualidades</h2>
+          <h2 class="text-lg font-bold mb-4">Control de Mensualidades y Comprobantes</h2>
           <div id="pagos-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
 
-          <div class="grid grid-cols-2 md:grid-cols-6 gap-3 items-end mb-5 p-4 bg-slate-50 rounded-xl border">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end mb-5 p-4 bg-slate-50 rounded-xl border">
             <div>
               <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mes</label>
               <select id="pago-mes" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
@@ -409,10 +434,6 @@
               <input id="pago-anio" type="number" class="w-full px-3 py-2 border rounded-lg text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Monto Base (Bs.)</label>
-              <input id="pago-monto" type="number" value="100" class="w-full px-3 py-2 border rounded-lg text-sm" />
-            </div>
-            <div>
               <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Vencimiento</label>
               <input id="pago-vencimiento" type="date" class="w-full px-3 py-2 border rounded-lg text-sm" />
             </div>
@@ -420,7 +441,7 @@
               Ver Mes
             </button>
             <button id="btn-generar-mes" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-              Generar Cuotas
+              Generar / Sincronizar Mes
             </button>
           </div>
 
@@ -428,12 +449,11 @@
             <table class="w-full text-left border-collapse text-sm">
               <thead>
                 <tr class="border-b bg-slate-50 text-slate-600">
-                  <th class="p-3">Jugador / Cat.</th>
+                  <th class="p-3">Jugador/a</th>
                   <th class="p-3">Tutor</th>
                   <th class="p-3">Monto</th>
-                  <th class="p-3">Vencimiento</th>
                   <th class="p-3">Estado</th>
-                  <th class="p-3">Acciones</th>
+                  <th class="p-3">Comprobantes / Acciones</th>
                 </tr>
               </thead>
               <tbody id="pagos-table" class="divide-y"></tbody>
@@ -446,7 +466,7 @@
       <div id="tab-equipo" class="tab-panel hidden space-y-6">
         <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
           <h2 class="text-lg font-bold mb-1">Registrar Entrenadores y Directiva</h2>
-          <p class="text-xs text-slate-500 mb-4">Primero crea el usuario (correo y contraseña) en <strong>Supabase → Authentication → Users</strong> y luego vincúlalo aquí con su rol.</p>
+          <p class="text-xs text-slate-500 mb-4">Primero crea el usuario en <strong>Supabase → Authentication → Users</strong> y luego vincúlalo aquí con su rol.</p>
 
           <div id="equipo-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
 
@@ -463,7 +483,7 @@
               <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Rol *</label>
               <select id="eq-rol" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
                 <option value="entrenador">Entrenador / Profesor</option>
-                <option value="presidenta">Presidenta</option>
+                <option value="presidenta">Presidente/a</option>
                 <option value="secretario_general">Secretario General</option>
               </select>
             </div>
@@ -514,23 +534,21 @@
             </button>
           </div>
 
-          <!-- Botones rápidos de análisis -->
           <div class="flex flex-wrap gap-2">
-            <button onclick="ejecutarConsultaIA('Genera un resumen ejecutivo para la Presidenta y el Secretario General con el estado actual del club: total de jugadores por categoría, porcentaje de habilitados en COMET, mensualidades pagadas vs atrasadas de este mes y uniformes pendientes por pedir.')"
+            <button onclick="ejecutarConsultaIA('Genera un resumen ejecutivo para la Directiva con el estado actual del club: total de jugadores por categoría, porcentaje de habilitados en COMET, mensualidades pagadas vs atrasadas y exentas de este mes, y uniformes pendientes por pedir.')"
               class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-lg">
               📊 Reporte Ejecutivo del Club
             </button>
-            <button onclick="ejecutarConsultaIA('Lista quiénes tienen mensualidades atrasadas o pendientes este mes, agrupados por tutor y con el monto total que adeuda cada familia para enviarles recordatorio.')"
+            <button onclick="ejecutarConsultaIA('Lista quiénes tienen mensualidades atrasadas o pendientes este mes (excluyendo a los exentos por falta), agrupados por tutor y con el monto total que adeuda cada familia.')"
               class="bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-semibold px-3.5 py-2 rounded-lg">
               💰 Análisis de Morosidad
             </button>
-            <button onclick="ejecutarConsultaIA('Revisa qué jugadores aptos para competir aún NO tienen habilitado su registro COMET, ordenados por categoría, para gestionar su habilitación urgente antes del partido.')"
+            <button onclick="ejecutarConsultaIA('Revisa qué jugadores aptos para competir aún NO tienen habilitado su registro COMET, ordenados por categoría, para gestionar su habilitación urgente.')"
               class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3.5 py-2 rounded-lg">
               🪪 Pendientes de COMET
             </button>
           </div>
 
-          <!-- Consulta libre -->
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="ia-prompt-input" class="flex-1 px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="Pregunta algo sobre el club... Ej: ¿Qué tallas de uniforme faltan pedir en Sub-10 y Sub-12?" />
@@ -539,7 +557,6 @@
             </button>
           </div>
 
-          <!-- Respuesta IA -->
           <div id="ia-respuesta-box" class="hidden p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
               <span class="text-xs font-bold uppercase text-indigo-700">Respuesta de Gemini</span>
@@ -553,7 +570,106 @@
     </main>
   </div>
 
-  <!-- ==================== MODAL EDITAR JUGADOR ==================== -->
+  <!-- ==================== MODAL 1: REGISTRAR PAGO Y SUBIR COMPROBANTE ==================== -->
+  <div id="cobro-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold text-slate-900">Registrar Pago de Mensualidad</h3>
+        <button onclick="cerrarModalCobro()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <div id="cobro-resumen" class="p-3 rounded-xl bg-slate-50 border text-xs space-y-1 text-slate-700"></div>
+      <div id="cobro-error" class="hidden p-3 rounded-lg bg-red-50 text-red-700 text-xs border border-red-200"></div>
+
+      <input type="hidden" id="cobro-pago-id" />
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Método de Pago *</label>
+          <select id="cobro-metodo" class="w-full px-3 py-2 border rounded-lg bg-white text-sm font-medium">
+            <option value="efectivo">💵 Efectivo</option>
+            <option value="qr">📱 Pago por QR</option>
+            <option value="transferencia">🏦 Transferencia Bancaria</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Subir Comprobante del Tutor (Foto o PDF)</label>
+          <input id="cobro-archivo" type="file" accept="image/*,application/pdf"
+            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border rounded-lg p-1.5" />
+          <p class="text-[11px] text-slate-400 mt-1">Adjunta captura de QR, transferencia o recibo firmado (opcional en efectivo).</p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nro. Operación / Nota (opcional)</label>
+          <input id="cobro-obs" placeholder="Ej: Transf. Banco Unión #88412" class="w-full px-3 py-2 border rounded-lg text-sm" />
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-3 border-t">
+        <button onclick="cerrarModalCobro()" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">Cancelar</button>
+        <button id="btn-confirmar-cobro" class="px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
+          Confirmar y Generar Comprobante
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: COMPROBANTE DE PAGO GENERADO ==================== -->
+  <div id="recibo-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Comprobante Oficial</span>
+        <button onclick="cerrarModalRecibo()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <!-- DISEÑO DEL COMPROBANTE -->
+      <div id="recibo-imprimible" class="border-2 border-slate-800 rounded-xl p-5 bg-white space-y-3 text-sm">
+        <div class="text-center border-b border-dashed border-slate-300 pb-3">
+          <div class="text-base font-extrabold uppercase tracking-wide text-slate-900">Club Deportivo Kanú</div>
+          <div class="text-xs text-slate-500">Yacuiba - Gran Chaco • Comprobante de Mensualidad</div>
+          <div id="rec-numero" class="mt-1 inline-block px-3 py-0.5 rounded-full bg-slate-900 text-white text-xs font-bold">N° 00000</div>
+        </div>
+
+        <div class="space-y-1.5 text-xs">
+          <div class="flex justify-between"><span class="text-slate-500">Fecha de Pago:</span><strong id="rec-fecha"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Jugador/a:</span><strong id="rec-jugador"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Categoría:</span><strong id="rec-categoria"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Tutor Responsable:</span><strong id="rec-tutor"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Concepto:</span><strong id="rec-concepto"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Método de Pago:</span><strong id="rec-metodo" class="uppercase"></strong></div>
+          <div id="rec-obs-row" class="hidden flex justify-between"><span class="text-slate-500">Referencia:</span><span id="rec-obs" class="font-medium"></span></div>
+        </div>
+
+        <div class="border-t border-b border-dashed border-slate-300 py-3 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase text-slate-600">Total Cancelado</span>
+          <span id="rec-monto" class="text-xl font-extrabold text-emerald-700"></span>
+        </div>
+
+        <div class="text-[11px] text-slate-500 text-center space-y-1">
+          <div>Registrado por: <strong id="rec-cobrador" class="text-slate-700"></strong></div>
+          <div id="rec-adjunto-box" class="hidden pt-1">
+            <a id="rec-adjunto-link" href="#" target="_blank" class="text-indigo-600 underline font-semibold">📎 Ver comprobante adjunto del tutor</a>
+          </div>
+        </div>
+      </div>
+
+      <!-- BOTONES DE ACCIÓN DEL COMPROBANTE -->
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+        <button id="btn-descargar-recibo-png" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-lg">
+          📥 Descargar PNG
+        </button>
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 px-3 rounded-lg">
+          🖨️ Imprimir / PDF
+        </button>
+        <button id="btn-wa-recibo" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold py-2.5 px-3 rounded-lg">
+          📲 Enviar WA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: EDITAR JUGADOR / UNIFORME / DORSAL ==================== -->
   <div id="edit-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
@@ -611,7 +727,7 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL CONFIGURAR GOOGLE AI KEY ==================== -->
+  <!-- ==================== MODAL 4: CONFIGURAR GOOGLE AI KEY ==================== -->
   <div id="ai-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
@@ -621,7 +737,7 @@
       <p class="text-xs text-slate-600">
         Pega tu API Key de <a href="https://aistudio.google.com/apikey" target="_blank" class="text-indigo-600 underline font-semibold">Google AI Studio</a>. Se guardará únicamente en este navegador.
       </p>
-      <input id="gemini-key-input" type="password" placeholder="AIzaSy..." class="w-full px-3 py-2 border rounded-lg text-sm" />
+      <input id="gemini-key-input" type="password" placeholder="AIzaSy... / AQ..." class="w-full px-3 py-2 border rounded-lg text-sm" />
       <div class="flex justify-end gap-2">
         <button onclick="cerrarModalAI()" class="px-4 py-2 rounded-lg text-sm bg-slate-100">Cancelar</button>
         <button onclick="guardarKeyAI()" class="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white">Guardar Llave</button>
@@ -634,7 +750,7 @@
     // PEGA AQUÍ TUS LLAVES DE SUPABASE
     // =========================================================================
     const SUPABASE_URL = 'https://kpaeykzqrtpovrjxayjn.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwYWV5a3pxcnRwb3ZyanhheWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODkzNjgsImV4cCI6MjExMjY2NTM2OH0.4Jp1xO07c6CQ0U2wUSsw3OweDq3IHNS1o8k0lK5jM3U';
+    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwYWV5a3pxcnRwb3ZyanhheWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODkzNjgsImV4cCI6MjeExMjY2NTM2OH0.4Jp1xO07c6CQ0U2wUSsw3OweDq3IHNS1o8k0lK5jM3U';
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -647,6 +763,9 @@
     let jugadoresCategoriaUniforme = [];
     let jugadoresMap = {};
     let pagosMap = {};
+    let perfilesMap = {};
+    let configClub = { monto_mensualidad: 100, monto_modificado: false };
+    let reciboActual = null;
 
     const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
 
@@ -667,7 +786,7 @@
       alert('Texto copiado al portapapeles.');
     };
 
-    // ==================== GOOGLE AI (GEMINI) HELPER ====================
+    // ==================== GOOGLE AI (GEMINI) ====================
     window.abrirModalAI = () => {
       document.getElementById('gemini-key-input').value = localStorage.getItem('gemini_api_key') || '';
       document.getElementById('ai-modal').classList.remove('hidden');
@@ -790,6 +909,10 @@
         document.getElementById('nav-equipo').classList.add('hidden');
         document.getElementById('registro-jugador-card').classList.add('hidden');
         document.getElementById('config-categorias-box').classList.add('hidden');
+      } else {
+        const { data: todosPerfiles } = await db.from('perfiles_usuario').select('id, nombre_completo, rol');
+        perfilesMap = {};
+        (todosPerfiles || []).forEach(p => { perfilesMap[p.id] = p; });
       }
 
       const hoy = hoyISO();
@@ -835,7 +958,10 @@
         if (target === 'tab-uniformes') cargarVistaUniformes();
         if (target === 'tab-asistencia') cargarAsistencia();
         if (target === 'tab-convocados') renderOpcionesCategoriasApoyo();
-        if (target === 'tab-pagos') cargarPagos();
+        if (target === 'tab-pagos') {
+          cargarTarifaClub();
+          cargarPagos();
+        }
         if (target === 'tab-equipo') cargarEquipo();
       });
     });
@@ -1400,7 +1526,7 @@
       txtEl.textContent = '✨ Redactando comunicado con Google AI...';
 
       try {
-        const prompt = `Eres el coordinador deportivo de un club de fútbol formativo. Redacta un mensaje corto, claro y motivador para enviar por WhatsApp al grupo de padres y jugadores de la categoría "${catNombre}".
+        const prompt = `Eres el coordinador deportivo de Club Deportivo Kanú. Redacta un mensaje corto, claro y motivador para enviar por WhatsApp al grupo de padres y jugadores de la categoría "${catNombre}".
 Datos de evaluación de asistencia de la semana:
 ${JSON.stringify(ultimaListaConvocados, null, 2)}
 
@@ -1416,33 +1542,70 @@ Instrucciones:
       }
     });
 
-    // ==================== PESTAÑA 5: PAGOS Y WHATSAPP (+ IA) ====================
+    // ==================== PESTAÑA 5: TARIFA ÚNICA, EXENCIONES Y COMPROBANTES ====================
+    async function cargarTarifaClub() {
+      const { data } = await db.from('configuracion_club').select('*').eq('id', 1).single();
+      if (!data) return;
+      configClub = data;
+
+      document.getElementById('tarifa-monto-display').textContent = `Bs. ${Number(data.monto_mensualidad).toFixed(2)}`;
+      const badge = document.getElementById('tarifa-estado-badge');
+      const accionBox = document.getElementById('tarifa-accion-box');
+
+      if (data.monto_modificado) {
+        badge.textContent = '🔒 Tarifa definitiva (ya modificada 1 vez)';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700';
+        accionBox.innerHTML = '';
+      } else {
+        badge.textContent = '🔓 Disponible 1 cambio único';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+
+        const puedeCambiar = currentPerfil && ['root', 'presidenta'].includes(currentPerfil.rol);
+        accionBox.innerHTML = puedeCambiar
+          ? `<button onclick="cambiarTarifaUnicaVez()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
+              ✏️ Cambiar Monto (Única vez)
+             </button>`
+          : `<span class="text-xs text-slate-400">Solo Root o Presidente/a pueden modificar la tarifa</span>`;
+      }
+    }
+
+    window.cambiarTarifaUnicaVez = async () => {
+      const nuevoStr = prompt(
+        `⚠️ ATENCIÓN: El monto de la mensualidad solo puede cambiarse UNA ÚNICA VEZ y luego quedará bloqueado permanentemente.\n\nMonto actual: Bs. ${configClub.monto_mensualidad}\nIngresa el nuevo monto en Bs.:`,
+        configClub.monto_mensualidad
+      );
+      if (!nuevoStr) return;
+      const nuevoMonto = parseFloat(nuevoStr);
+      if (isNaN(nuevoMonto) || nuevoMonto <= 0) return alert('Ingresa un monto válido mayor a 0.');
+
+      if (!confirm(`¿Confirmas fijar definitivamente la mensualidad en Bs. ${nuevoMonto.toFixed(2)}? No podrás volver a cambiarla.`)) return;
+
+      const { error } = await db
+        .from('configuracion_club')
+        .update({ monto_mensualidad: nuevoMonto })
+        .eq('id', 1);
+
+      if (error) return alert('Error: ' + error.message);
+      alert(`Tarifa oficial actualizada definitivamente a Bs. ${nuevoMonto.toFixed(2)}.`);
+      await cargarTarifaClub();
+    };
+
     document.getElementById('btn-cargar-pagos').addEventListener('click', cargarPagos);
 
     document.getElementById('btn-generar-mes').addEventListener('click', async () => {
       const mes = parseInt(document.getElementById('pago-mes').value, 10);
       const anio = parseInt(document.getElementById('pago-anio').value, 10);
-      const monto = parseFloat(document.getElementById('pago-monto').value || '0');
       const vencimiento = document.getElementById('pago-vencimiento').value;
       const alertBox = document.getElementById('pagos-alert');
 
-      const { data: jugadores } = await db.from('jugadores').select('id').eq('activo', true);
-      if (!jugadores || jugadores.length === 0) {
-        return mostrarAlerta(alertBox, 'No hay jugadores activos para generar cuotas.', false);
-      }
+      const { data, error } = await db.rpc('generar_o_actualizar_cuotas_mes', {
+        p_mes: mes,
+        p_anio: anio,
+        p_fecha_vencimiento: vencimiento
+      });
 
-      const filas = jugadores.map(j => ({
-        jugador_id: j.id,
-        mes,
-        anio,
-        monto,
-        fecha_vencimiento: vencimiento,
-        estado: 'pendiente'
-      }));
-
-      const { error } = await db.from('pagos').upsert(filas, { onConflict: 'jugador_id,mes,anio', ignoreDuplicates: true });
       if (error) return mostrarAlerta(alertBox, 'Error: ' + error.message, false);
-      mostrarAlerta(alertBox, `Cuotas de ${MESES[mes]} ${anio} generadas.`, true);
+      mostrarAlerta(alertBox, data || `Cuotas de ${MESES[mes]} ${anio} sincronizadas.`, true);
       await cargarPagos();
     });
 
@@ -1453,17 +1616,17 @@ Instrucciones:
 
       const { data, error } = await db
         .from('pagos')
-        .select('*, jugadores(nombre_completo, categorias(nombre, rama, equipo), tutores(nombre_completo, telefono_whatsapp))')
+        .select('*, jugadores(nombre_completo, numero_dorsal, categorias(nombre, rama, equipo), tutores(nombre_completo, telefono_whatsapp))')
         .eq('mes', mes)
         .eq('anio', anio)
         .order('estado', { ascending: false });
 
       if (error) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-red-600">${error.message}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-red-600">${error.message}</td></tr>`;
         return;
       }
       if (!data || data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay cuotas generadas para ${MESES[mes]} ${anio}. Haz clic en "Generar Cuotas".</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">No hay cuotas generadas para ${MESES[mes]} ${anio}. Haz clic en "Generar / Sincronizar Mes".</td></tr>`;
         return;
       }
 
@@ -1471,21 +1634,58 @@ Instrucciones:
       pagosMap = {};
 
       tbody.innerHTML = data.map(p => {
-        const estaAtrasado = p.estado !== 'pagado' && p.fecha_vencimiento < hoy;
+        const esExento = p.estado === 'exento_falta';
+        const estaAtrasado = !esExento && p.estado !== 'pagado' && p.fecha_vencimiento < hoy;
         pagosMap[p.id] = { ...p, estaAtrasado };
 
-        const estadoMostrar = p.estado === 'pagado' ? 'PAGADO' : (estaAtrasado ? 'ATRASADO' : 'PENDIENTE');
-        const badge = p.estado === 'pagado'
-          ? 'bg-emerald-100 text-emerald-800'
-          : (estaAtrasado ? 'bg-red-100 text-red-800' : 'bg-amber-100 text-amber-800');
+        let estadoMostrar = 'PENDIENTE';
+        let badge = 'bg-amber-100 text-amber-800';
+        if (p.estado === 'pagado') {
+          estadoMostrar = 'PAGADO';
+          badge = 'bg-emerald-100 text-emerald-800';
+        } else if (esExento) {
+          estadoMostrar = 'EXENTO (FALTA >2 SEM)';
+          badge = 'bg-slate-200 text-slate-700';
+        } else if (estaAtrasado) {
+          estadoMostrar = 'ATRASADO';
+          badge = 'bg-red-100 text-red-800';
+        }
 
         const jug = p.jugadores?.nombre_completo || '-';
         const cat = p.jugadores?.categorias ? etiquetaCat(p.jugadores.categorias) : '';
         const tut = p.jugadores?.tutores?.nombre_completo || '-';
         const tel = p.jugadores?.tutores?.telefono_whatsapp || '';
 
+        let accionesHTML = '';
+        if (esExento) {
+          accionesHTML = `<span class="text-xs text-slate-500 italic">${p.motivo_exencion || 'No se cobra por inasistencia prolongada'}</span>`;
+        } else if (p.estado === 'pagado') {
+          accionesHTML = `
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button onclick="abrirReciboGenerado('${p.id}')" class="bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+                🧾 Ver Comprobante
+              </button>
+              ${p.comprobante_subido_url
+                ? `<a href="${p.comprobante_subido_url}" target="_blank" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg">📎 Adjunto</a>`
+                : ''}
+            </div>`;
+        } else {
+          accionesHTML = `
+            <div class="flex flex-wrap gap-1.5">
+              <button onclick="abrirModalCobro('${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+                Cobrar / Subir
+              </button>
+              <button onclick="enviarWhatsApp('${p.id}', false)" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+                WhatsApp
+              </button>
+              <button onclick="enviarWhatsApp('${p.id}', true)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg" title="Redactar aviso con Google AI">
+                ✨ IA + WA
+              </button>
+            </div>`;
+        }
+
         return `
-          <tr class="hover:bg-slate-50">
+          <tr class="hover:bg-slate-50 ${esExento ? 'bg-slate-50/60' : ''}">
             <td class="p-3">
               <div class="font-medium">${jug}</div>
               <div class="text-xs text-slate-400">${cat}</div>
@@ -1494,52 +1694,243 @@ Instrucciones:
               <div>${tut}</div>
               <div class="text-xs text-slate-400">${tel}</div>
             </td>
-            <td class="p-3 font-semibold">Bs. ${p.monto}</td>
-            <td class="p-3 text-xs">${p.fecha_vencimiento}</td>
+            <td class="p-3 font-semibold">${esExento ? 'Bs. 0.00' : 'Bs. ' + Number(p.monto).toFixed(2)}</td>
             <td class="p-3">
               <span class="px-2 py-0.5 rounded-full text-xs font-bold ${badge}">${estadoMostrar}</span>
-              ${p.reportado_tutor && p.estado !== 'pagado' ? '<div class="text-[11px] text-slate-400 mt-1">Avisado por WA</div>' : ''}
+              ${p.reportado_tutor && p.estado !== 'pagado' && !esExento ? '<div class="text-[11px] text-slate-400 mt-1">Avisado por WA</div>' : ''}
             </td>
-            <td class="p-3">
-              ${p.estado === 'pagado'
-                ? `<span class="text-xs text-emerald-700 font-medium">Cobrado (${p.metodo_pago || 'ok'}) • ${p.fecha_pago || ''}</span>`
-                : `<div class="flex flex-wrap gap-1.5">
-                    <button onclick="registrarCobro('${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
-                      Cobrar
-                    </button>
-                    <button onclick="enviarWhatsApp('${p.id}', false)" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
-                      WhatsApp
-                    </button>
-                    <button onclick="enviarWhatsApp('${p.id}', true)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg" title="Redactar mensaje personalizado con Google AI">
-                      ✨ IA + WA
-                    </button>
-                  </div>`
-              }
-            </td>
+            <td class="p-3">${accionesHTML}</td>
           </tr>`;
       }).join('');
     }
 
-    window.registrarCobro = async (pagoId) => {
-      const metodo = prompt('Método de pago (escribe: efectivo, qr o transferencia):', 'efectivo');
-      if (!metodo) return;
-      const metodoLimpio = metodo.trim().toLowerCase();
-      if (!['efectivo', 'qr', 'transferencia'].includes(metodoLimpio)) {
-        alert('Método no válido. Usa: efectivo, qr o transferencia.');
-        return;
-      }
+    // ==================== MODAL REGISTRAR PAGO Y SUBIR COMPROBANTE ====================
+    window.abrirModalCobro = (pagoId) => {
+      const p = pagosMap[pagoId];
+      if (!p) return;
 
-      const { error } = await db.from('pagos').update({
-        estado: 'pagado',
-        fecha_pago: hoyISO(),
-        metodo_pago: metodoLimpio,
-        cobrado_por: currentUser.id
-      }).eq('id', pagoId);
+      document.getElementById('cobro-error').classList.add('hidden');
+      document.getElementById('cobro-pago-id').value = p.id;
+      document.getElementById('cobro-metodo').value = 'efectivo';
+      document.getElementById('cobro-archivo').value = '';
+      document.getElementById('cobro-obs').value = '';
 
-      if (error) alert('Error al cobrar: ' + error.message);
-      else await cargarPagos();
+      document.getElementById('cobro-resumen').innerHTML = `
+        <div><strong>Jugador/a:</strong> ${p.jugadores?.nombre_completo || '-'}</div>
+        <div><strong>Tutor:</strong> ${p.jugadores?.tutores?.nombre_completo || '-'}</div>
+        <div><strong>Periodo:</strong> ${MESES[p.mes]} ${p.anio} • <strong>Monto:</strong> Bs. ${Number(p.monto).toFixed(2)}</div>
+      `;
+
+      document.getElementById('cobro-modal').classList.remove('hidden');
     };
 
+    window.cerrarModalCobro = () => document.getElementById('cobro-modal').classList.add('hidden');
+
+    document.getElementById('btn-confirmar-cobro').addEventListener('click', async () => {
+      const pagoId = document.getElementById('cobro-pago-id').value;
+      const metodo = document.getElementById('cobro-metodo').value;
+      const obs = document.getElementById('cobro-obs').value.trim() || null;
+      const fileInput = document.getElementById('cobro-archivo');
+      const errBox = document.getElementById('cobro-error');
+      const btn = document.getElementById('btn-confirmar-cobro');
+
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Guardando...';
+
+      try {
+        let urlComprobante = null;
+
+        if (fileInput.files && fileInput.files[0]) {
+          const file = fileInput.files[0];
+          const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+          const filePath = `${pagoId}_${Date.now()}.${ext}`;
+
+          const { error: upErr } = await db.storage
+            .from('comprobantes')
+            .upload(filePath, file, { upsert: true });
+
+          if (upErr) throw new Error('Error al subir archivo: ' + upErr.message);
+
+          const { data: pubData } = db.storage.from('comprobantes').getPublicUrl(filePath);
+          urlComprobante = pubData.publicUrl;
+        }
+
+        const { error: updErr } = await db
+          .from('pagos')
+          .update({
+            estado: 'pagado',
+            fecha_pago: hoyISO(),
+            metodo_pago: metodo,
+            cobrado_por: currentUser.id,
+            comprobante_subido_url: urlComprobante,
+            observacion_pago: obs
+          })
+          .eq('id', pagoId);
+
+        if (updErr) throw new Error(updErr.message);
+
+        cerrarModalCobro();
+        await cargarPagos();
+        abrirReciboGenerado(pagoId);
+      } catch (e) {
+        errBox.textContent = e.message;
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Confirmar y Generar Comprobante';
+      }
+    });
+
+    // ==================== COMPROBANTE OFICIAL GENERADO (VER / PNG / PDF / WA) ====================
+    window.abrirReciboGenerado = (pagoId) => {
+      const p = pagosMap[pagoId];
+      if (!p) return;
+
+      const numStr = String(p.numero_recibo || 1).padStart(5, '0');
+      const cobradorObj = p.cobrado_por ? perfilesMap[p.cobrado_por] : null;
+      const cobradorTexto = cobradorObj
+        ? `${cobradorObj.nombre_completo} (${cobradorObj.rol.replace('_', ' ').toUpperCase()})`
+        : (currentPerfil?.nombre_completo || 'Directiva');
+
+      reciboActual = {
+        numero: numStr,
+        fecha: p.fecha_pago || hoyISO(),
+        jugador: p.jugadores?.nombre_completo || '-',
+        dorsal: p.jugadores?.numero_dorsal ? ` (#${p.jugadores.numero_dorsal})` : '',
+        categoria: p.jugadores?.categorias ? etiquetaCat(p.jugadores.categorias) : '-',
+        tutor: p.jugadores?.tutores?.nombre_completo || '-',
+        telefono: p.jugadores?.tutores?.telefono_whatsapp || '',
+        concepto: `Mensualidad ${MESES[p.mes]} ${p.anio}`,
+        metodo: (p.metodo_pago || 'efectivo').toUpperCase(),
+        obs: p.observacion_pago || '',
+        monto: `Bs. ${Number(p.monto).toFixed(2)}`,
+        cobrador: cobradorTexto,
+        adjunto: p.comprobante_subido_url || ''
+      };
+
+      document.getElementById('rec-numero').textContent = `N° ${reciboActual.numero}`;
+      document.getElementById('rec-fecha').textContent = reciboActual.fecha;
+      document.getElementById('rec-jugador').textContent = reciboActual.jugador + reciboActual.dorsal;
+      document.getElementById('rec-categoria').textContent = reciboActual.categoria;
+      document.getElementById('rec-tutor').textContent = reciboActual.tutor;
+      document.getElementById('rec-concepto').textContent = reciboActual.concepto;
+      document.getElementById('rec-metodo').textContent = reciboActual.metodo;
+      document.getElementById('rec-monto').textContent = reciboActual.monto;
+      document.getElementById('rec-cobrador').textContent = reciboActual.cobrador;
+
+      const obsRow = document.getElementById('rec-obs-row');
+      if (reciboActual.obs) {
+        document.getElementById('rec-obs').textContent = reciboActual.obs;
+        obsRow.classList.remove('hidden');
+      } else {
+        obsRow.classList.add('hidden');
+      }
+
+      const adjBox = document.getElementById('rec-adjunto-box');
+      if (reciboActual.adjunto) {
+        document.getElementById('rec-adjunto-link').href = reciboActual.adjunto;
+        adjBox.classList.remove('hidden');
+      } else {
+        adjBox.classList.add('hidden');
+      }
+
+      document.getElementById('recibo-modal').classList.remove('hidden');
+    };
+
+    window.cerrarModalRecibo = () => document.getElementById('recibo-modal').classList.add('hidden');
+
+    // Descargar comprobante como imagen PNG nítida usando Canvas nativo
+    document.getElementById('btn-descargar-recibo-png').addEventListener('click', () => {
+      if (!reciboActual) return;
+      const canvas = document.createElement('canvas');
+      canvas.width = 760;
+      canvas.height = 680;
+      const ctx = canvas.getContext('2d');
+
+      // Fondo blanco y marco
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 4;
+      ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+      // Encabezado
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(24, 24, canvas.width - 48, 115);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 28px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CLUB DEPORTIVO KANÚ', canvas.width / 2, 72);
+      ctx.font = '16px sans-serif';
+      ctx.fillStyle = '#cbd5e1';
+      ctx.fillText(`COMPROBANTE OFICIAL DE PAGO • N° ${reciboActual.numero}`, canvas.width / 2, 108);
+
+      // Filas de detalle
+      const filas = [
+        ['Fecha de Pago:', reciboActual.fecha],
+        ['Jugador/a:', reciboActual.jugador + reciboActual.dorsal],
+        ['Categoría:', reciboActual.categoria],
+        ['Tutor Responsable:', reciboActual.tutor],
+        ['Concepto:', reciboActual.concepto],
+        ['Método de Pago:', reciboActual.metodo],
+        ...(reciboActual.obs ? [['Referencia:', reciboActual.obs]] : [])
+      ];
+
+      let y = 195;
+      filas.forEach(([label, val]) => {
+        ctx.textAlign = 'left';
+        ctx.font = '18px sans-serif';
+        ctx.fillStyle = '#64748b';
+        ctx.fillText(label, 56, y);
+
+        ctx.textAlign = 'right';
+        ctx.font = 'bold 18px sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(val, canvas.width - 56, y);
+        y += 42;
+      });
+
+      // Caja Total
+      ctx.fillStyle = '#ecfdf5';
+      ctx.fillRect(52, y + 10, canvas.width - 104, 70);
+      ctx.strokeStyle = '#10b981';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(52, y + 10, canvas.width - 104, 70);
+
+      ctx.textAlign = 'left';
+      ctx.font = 'bold 20px sans-serif';
+      ctx.fillStyle = '#065f46';
+      ctx.fillText('TOTAL PAGADO', 74, y + 53);
+
+      ctx.textAlign = 'right';
+      ctx.font = 'bold 30px sans-serif';
+      ctx.fillStyle = '#047857';
+      ctx.fillText(reciboActual.monto, canvas.width - 74, y + 55);
+
+      // Pie de firma
+      ctx.textAlign = 'center';
+      ctx.font = '15px sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText(`Recibido por: ${reciboActual.cobrador}`, canvas.width / 2, canvas.height - 55);
+
+      const link = document.createElement('a');
+      link.download = `Comprobante_Kanu_N${reciboActual.numero}.png`;
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    // Enviar resumen del comprobante por WhatsApp al tutor
+    document.getElementById('btn-wa-recibo').addEventListener('click', () => {
+      if (!reciboActual) return;
+      const tel = (reciboActual.telefono || '').replace(/\D/g, '');
+      if (!tel) return alert('El tutor no tiene número de WhatsApp registrado.');
+
+      const msg = `✅ *COMPROBANTE DE PAGO N° ${reciboActual.numero}*\n*Club Deportivo Kanú*\n\n• *Tutor:* ${reciboActual.tutor}\n• *Jugador/a:* ${reciboActual.jugador}${reciboActual.dorsal}\n• *Categoría:* ${reciboActual.categoria}\n• *Concepto:* ${reciboActual.concepto}\n• *Monto Pagado:* ${reciboActual.monto} (${reciboActual.metodo})\n• *Fecha:* ${reciboActual.fecha}\n• *Registrado por:* ${reciboActual.cobrador}\n\n¡Muchas gracias por su puntualidad y apoyo al club!`;
+      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    // ==================== RECORDATORIOS WHATSAPP (+ IA) ====================
     window.enviarWhatsApp = async (pagoId, usarIA) => {
       const p = pagosMap[pagoId];
       if (!p) return;
@@ -1554,7 +1945,7 @@ Instrucciones:
       let mensaje = '';
       if (usarIA) {
         try {
-          const prompt = `Redacta un mensaje breve, respetuoso y cercano de WhatsApp de parte de la directiva (Presidencia y Secretaría General) de un club de fútbol formativo para el tutor "${tutor}".
+          const prompt = `Redacta un mensaje breve, respetuoso y cercano de WhatsApp de parte de la directiva de Club Deportivo Kanú para el tutor "${tutor}".
 Detalles:
 - Jugador/a: ${jugador} (${cat})
 - Mes adeudado: ${MESES[p.mes]} ${p.anio}
@@ -1563,7 +1954,7 @@ Detalles:
 - Situación: ${p.estaAtrasado ? 'Cuota vencida con retraso' : 'Cuota pendiente próxima a vencer'}
 - Ya se le envió un aviso previo: ${p.reportado_tutor ? 'Sí' : 'No'}
 
-Devuelve únicamente el texto listo para enviar por WhatsApp (sin saludos extra ni explicaciones).`;
+Devuelve únicamente el texto listo para enviar por WhatsApp.`;
           mensaje = await llamarGemini(prompt);
         } catch (err) {
           alert(err.message);
@@ -1571,7 +1962,7 @@ Devuelve únicamente el texto listo para enviar por WhatsApp (sin saludos extra 
         }
       } else {
         const estadoTxt = p.estaAtrasado ? 'se encuentra con retraso' : 'se encuentra pendiente';
-        mensaje = `Hola ${tutor}, le saludamos de la directiva del club de fútbol. Le recordamos amablemente que la mensualidad de *${MESES[p.mes]} ${p.anio}* correspondiente a *${jugador}* (Bs. ${p.monto}) ${estadoTxt}. Por favor comunicarse con Presidencia o Secretaría General para regularizarla. ¡Muchas gracias por su apoyo!`;
+        mensaje = `Hola ${tutor}, le saludamos de la directiva de *Club Deportivo Kanú*. Le recordamos amablemente que la mensualidad de *${MESES[p.mes]} ${p.anio}* correspondiente a *${jugador}* (Bs. ${p.monto}) ${estadoTxt}. Por favor comunicarse con Presidencia o Secretaría General para regularizarla. ¡Muchas gracias por su apoyo!`;
       }
 
       await db.from('pagos').update({
@@ -1643,11 +2034,12 @@ Devuelve únicamente el texto listo para enviar por WhatsApp (sin saludos extra 
 
         const [{ data: jugs }, { data: pagos }] = await Promise.all([
           db.from('jugadores').select('nombre_completo, sexo, apto_competencia, comet_habilitado, tiene_uniforme, talla_uniforme, numero_dorsal, categorias(nombre, rama, equipo), tutores(nombre_completo, telefono_whatsapp)').eq('activo', true),
-          db.from('pagos').select('mes, anio, monto, estado, fecha_vencimiento, jugadores(nombre_completo, tutores(nombre_completo))').eq('mes', mesActual).eq('anio', anioActual)
+          db.from('pagos').select('mes, anio, monto, estado, motivo_exencion, fecha_vencimiento, jugadores(nombre_completo, tutores(nombre_completo))').eq('mes', mesActual).eq('anio', anioActual)
         ]);
 
         const contexto = {
           fecha_hoy: hoyISO(),
+          tarifa_mensualidad_bs: configClub.monto_mensualidad,
           total_jugadores_activos: (jugs || []).length,
           jugadores: (jugs || []).map(j => ({
             nombre: j.nombre_completo,
@@ -1662,7 +2054,7 @@ Devuelve únicamente el texto listo para enviar por WhatsApp (sin saludos extra 
           pagos_mes_actual: pagos || []
         };
 
-        const prompt = `Eres el asistente inteligente de gestión de un club de fútbol. Responde en español de forma clara, concreta y estructurada usando los siguientes datos reales del club:
+        const prompt = `Eres el asistente inteligente de gestión de Club Deportivo Kanú. Responde en español de forma clara, concreta y estructurada usando estos datos reales:
 ${JSON.stringify(contexto)}
 
 Consulta del usuario: ${pregunta}`;
