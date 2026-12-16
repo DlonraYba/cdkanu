@@ -2,11 +2,16 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sistema de Gestión - Club Deportivo Kanú</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#059669" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="[https://cdn-icons-png.flaticon.com/512/53/53283.png](https://cdn-icons-png.flaticon.com/512/53/53283.png)" />
+  <title>Club Deportivo Kanú - Sistema de Gestión</title>
+  <script src="[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)"></script>
+  <script src="[https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2](https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2)"></script>
   <style>
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     @media print {
       body * { visibility: hidden; }
       #recibo-imprimible, #recibo-imprimible * { visibility: visible; }
@@ -14,73 +19,94 @@
     }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen">
+<body class="bg-slate-100 text-slate-800 min-h-screen antialiased selection:bg-emerald-200">
 
-  <!-- ==================== LOGIN ==================== -->
-  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
-    <div class="bg-white p-8 rounded-2xl shadow-lg w-full max-w-md border border-slate-200">
-      <h1 class="text-2xl font-bold text-slate-900 mb-1">Club Deportivo Kanú</h1>
-      <p class="text-sm text-slate-500 mb-6">Inicia sesión con tu cuenta autorizada</p>
+  <!-- ==================== PANTALLA DE INICIO DE SESIÓN ==================== -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950">
+    <div class="bg-white p-8 rounded-3xl shadow-2xl w-full max-w-md border border-slate-200 space-y-6">
+      <div class="text-center space-y-1">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-emerald-600 text-white flex items-center justify-center text-2xl font-extrabold shadow-lg">
+          ⚽
+        </div>
+        <h1 class="text-2xl font-extrabold text-slate-900 pt-2">Club Deportivo Kanú</h1>
+        <p class="text-xs text-slate-500">Acceso seguro para Directiva y Cuerpo Técnico</p>
+      </div>
 
-      <div id="login-error" class="hidden mb-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200"></div>
+      <div id="login-error" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs font-medium border border-red-200"></div>
 
       <form id="login-form" class="space-y-4">
         <div>
-          <label class="block text-sm font-medium mb-1">Correo electrónico</label>
-          <input id="email" type="email" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="correo@club.com" />
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Correo electrónico</label>
+          <input id="email" type="email" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="usuario@clubkanu.com" />
         </div>
         <div>
-          <label class="block text-sm font-medium mb-1">Contraseña</label>
-          <input id="password" type="password" required class="w-full px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="••••••••" />
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Contraseña</label>
+          <input id="password" type="password" required class="w-full px-4 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" placeholder="••••••••" />
         </div>
-        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg transition">
-          Ingresar
+        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white font-bold py-3 rounded-xl shadow-md transition">
+          Iniciar Sesión
         </button>
       </form>
     </div>
   </div>
 
-  <!-- ==================== PANEL PRINCIPAL ==================== -->
-  <div id="app-view" class="hidden">
-    <header class="bg-slate-900 text-white px-4 md:px-6 py-4">
-      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 class="text-xl font-bold">Club Deportivo Kanú</h1>
-          <p id="user-info" class="text-xs text-slate-300"></p>
+  <!-- ==================== APLICACIÓN PRINCIPAL ==================== -->
+  <div id="app-view" class="hidden pb-12">
+    <header class="bg-slate-900 text-white px-4 md:px-6 py-3.5 shadow-md">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-600 flex items-center justify-center font-extrabold text-base">⚽</div>
+          <div>
+            <h1 class="text-base md:text-lg font-extrabold leading-tight">Club Deportivo Kanú</h1>
+            <p id="user-info" class="text-[11px] text-emerald-300 font-medium"></p>
+          </div>
         </div>
         <div class="flex items-center gap-2">
-          <button id="btn-config-ai" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-lg font-semibold">
+          <button id="btn-instalar-app" class="hidden text-xs bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 rounded-xl font-bold shadow">
+            📲 Instalar App
+          </button>
+          <button id="btn-config-ai" class="text-xs bg-indigo-600 hover:bg-indigo-500 px-3 py-1.5 rounded-xl font-bold shadow">
             ✨ Google AI
           </button>
-          <button id="logout-btn" class="text-xs bg-slate-700 hover:bg-slate-600 px-3 py-1.5 rounded-lg">
-            Cerrar sesión
+          <button id="logout-btn" class="text-xs bg-slate-800 hover:bg-slate-700 border border-slate-700 px-3 py-1.5 rounded-xl font-semibold">
+            Salir
           </button>
         </div>
       </div>
     </header>
 
-    <!-- NAVEGACIÓN POR PESTAÑAS (Se filtra dinámicamente por rol) -->
-    <nav class="bg-white border-b border-slate-200 sticky top-0 z-10">
-      <div class="max-w-6xl mx-auto px-4 md:px-6 flex gap-2 overflow-x-auto py-2">
-        <button id="nav-jugadores" data-tab="tab-jugadores" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap bg-emerald-600 text-white">
+    <!-- ALERTA AUTOMÁTICA DE RECORDATORIOS DE INICIO DE MES -->
+    <div id="banner-inicio-mes" class="hidden bg-amber-500 text-slate-950 px-4 py-2.5 text-xs md:text-sm font-bold">
+      <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2">
+        <span id="banner-inicio-mes-texto"></span>
+        <button id="btn-banner-recordatorios" class="bg-slate-900 text-white px-3 py-1 rounded-lg text-xs font-extrabold">
+          Enviar Recordatorios Ahora →
+        </button>
+      </div>
+    </div>
+
+    <!-- NAVEGACIÓN POR PESTAÑAS -->
+    <nav class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-sm">
+      <div class="max-w-6xl mx-auto px-3 md:px-6 flex gap-1.5 overflow-x-auto no-scrollbar py-2.5">
+        <button id="nav-jugadores" data-tab="tab-jugadores" class="tab-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap bg-emerald-600 text-white shadow-sm">
           Jugadores
         </button>
-        <button id="nav-uniformes" data-tab="tab-uniformes" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
-          Uniformes y Dorsales
+        <button id="nav-uniformes" data-tab="tab-uniformes" class="tab-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Uniformes y Pedidos
         </button>
-        <button id="nav-asistencia" data-tab="tab-asistencia" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
-          Asistencia Diaria
+        <button id="nav-asistencia" data-tab="tab-asistencia" class="tab-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Asistencia
         </button>
-        <button id="nav-convocados" data-tab="tab-convocados" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
-          Lista de Convocados
+        <button id="nav-convocados" data-tab="tab-convocados" class="tab-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Convocados
         </button>
-        <button id="nav-pagos" data-tab="tab-pagos" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+        <button id="nav-pagos" data-tab="tab-pagos" class="tab-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-slate-100">
           Pagos y Comprobantes
         </button>
-        <button id="nav-equipo" data-tab="tab-equipo" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-slate-600 hover:bg-slate-100">
-          Entrenadores y Roles
+        <button id="nav-equipo" data-tab="tab-equipo" class="tab-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap text-slate-600 hover:bg-slate-100">
+          Personal y Roles
         </button>
-        <button id="nav-ia" data-tab="tab-ia" class="tab-btn px-4 py-2 rounded-lg text-sm font-semibold whitespace-nowrap text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
+        <button id="nav-ia" data-tab="tab-ia" class="tab-btn px-3.5 py-2 rounded-xl text-xs md:text-sm font-bold whitespace-nowrap text-indigo-700 bg-indigo-50 hover:bg-indigo-100">
           ✨ Asistente IA
         </button>
       </div>
@@ -88,99 +114,91 @@
 
     <main class="max-w-6xl mx-auto p-4 md:p-6">
 
-      <!-- ==================== PESTAÑA 1: JUGADORES Y DIVISIÓN DE GRUPOS ==================== -->
+      <!-- ==================== PESTAÑA 1: JUGADORES, GRUPOS Y BECADOS ==================== -->
       <div id="tab-jugadores" class="tab-panel space-y-6">
 
-        <!-- DIVISOR DE GRUPOS: CLUB DEPORTIVO KANÚ vs ESCUELA KANÚ (Solo Root y Entrenadores) -->
-        <section id="divisor-grupos-card" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-emerald-200 space-y-4">
+        <!-- DIVISOR DE GRUPOS (Solo Administrador y Entrenadores) -->
+        <section id="divisor-grupos-card" class="hidden bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-emerald-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">⚽ División de Grupos por Categoría</h2>
-              <p class="text-xs text-slate-500">Organiza los jugadores de cada categoría en <strong>Club Deportivo Kanú</strong> o <strong>Escuela Kanú</strong>.</p>
+              <h2 class="text-base md:text-lg font-extrabold text-slate-900">⚽ División de Grupos por Categoría</h2>
+              <p class="text-xs text-slate-500">Clasifica a los jugadores de cada categoría en <strong>Club Deportivo Kanú</strong> o <strong>Escuela Kanú</strong>.</p>
             </div>
-            <select id="div-categoria" class="px-3 py-2 border rounded-lg bg-white text-sm font-semibold"></select>
+            <select id="div-categoria" class="px-3 py-2 border rounded-xl bg-white text-sm font-bold"></select>
           </div>
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <!-- COLUMNA 1: CLUB DEPORTIVO KANÚ -->
-            <div class="border border-emerald-200 rounded-xl bg-emerald-50/40 p-4 space-y-2">
+            <div class="border border-emerald-200 rounded-2xl bg-emerald-50/40 p-4 space-y-2">
               <div class="flex items-center justify-between border-b border-emerald-200 pb-2">
-                <span class="font-bold text-sm text-emerald-900">🏆 Club Deportivo Kanú</span>
-                <span id="count-grupo-club" class="px-2 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">0</span>
+                <span class="font-extrabold text-sm text-emerald-900">🏆 Club Deportivo Kanú</span>
+                <span id="count-grupo-club" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">0</span>
               </div>
-              <div id="lista-grupo-club" class="divide-y divide-emerald-100 max-h-72 overflow-y-auto"></div>
+              <div id="lista-grupo-club" class="divide-y divide-emerald-100 max-h-64 overflow-y-auto"></div>
             </div>
 
-            <!-- COLUMNA 2: ESCUELA KANÚ -->
-            <div class="border border-sky-200 rounded-xl bg-sky-50/40 p-4 space-y-2">
+            <div class="border border-sky-200 rounded-2xl bg-sky-50/40 p-4 space-y-2">
               <div class="flex items-center justify-between border-b border-sky-200 pb-2">
-                <span class="font-bold text-sm text-sky-900">🌱 Escuela Kanú</span>
-                <span id="count-grupo-escuela" class="px-2 py-0.5 rounded-full text-xs font-bold bg-sky-600 text-white">0</span>
+                <span class="font-extrabold text-sm text-sky-900">🌱 Escuela Kanú</span>
+                <span id="count-grupo-escuela" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-sky-600 text-white">0</span>
               </div>
-              <div id="lista-grupo-escuela" class="divide-y divide-sky-100 max-h-72 overflow-y-auto"></div>
+              <div id="lista-grupo-escuela" class="divide-y divide-sky-100 max-h-64 overflow-y-auto"></div>
             </div>
           </div>
         </section>
 
-        <!-- FORMULARIO DE REGISTRO -->
-        <section id="registro-jugador-card" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold mb-4">Registrar Jugador / Jugadora y Tutor</h2>
-          <div id="form-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
-          <div id="edad-regla-info" class="hidden mb-4 p-3 rounded-lg text-xs font-medium border"></div>
+        <!-- REGISTRO DE JUGADOR -->
+        <section id="registro-jugador-card" class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-base md:text-lg font-extrabold mb-4">Registrar Jugador / Jugadora y Tutor</h2>
+          <div id="form-alert" class="hidden mb-4 p-3 rounded-xl text-sm"></div>
+          <div id="edad-regla-info" class="hidden mb-4 p-3 rounded-xl text-xs font-medium border"></div>
 
           <form id="player-form" class="grid grid-cols-1 md:grid-cols-4 gap-4">
             <div class="md:col-span-2">
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nombre Completo *</label>
-              <input id="j-nombre" required class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: Thiago Mamani" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nombre Completo *</label>
+              <input id="j-nombre" required class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="Ej: Thiago Mamani" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Sexo *</label>
-              <select id="j-sexo" class="w-full px-3 py-2 border rounded-lg bg-white">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Sexo *</label>
+              <select id="j-sexo" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
                 <option value="M">Niño / Varón</option>
                 <option value="F">Niña / Dama</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fecha de Nacimiento *</label>
-              <input id="j-fecha" type="date" required class="w-full px-3 py-2 border rounded-lg" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Fecha de Nacimiento *</label>
+              <input id="j-fecha" type="date" required class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
 
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría *</label>
-              <select id="j-categoria" required class="w-full px-3 py-2 border rounded-lg bg-white"></select>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Categoría *</label>
+              <select id="j-categoria" required class="w-full px-3 py-2 border rounded-xl bg-white text-sm"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Grupo *</label>
-              <select id="j-grupo" class="w-full px-3 py-2 border rounded-lg bg-white">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Grupo *</label>
+              <select id="j-grupo" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
                 <option value="Club Deportivo Kanú">Club Deportivo Kanú</option>
                 <option value="Escuela Kanú">Escuela Kanú</option>
               </select>
             </div>
-
-            <!-- Campos de dorsal/talla solo visibles para Root y Secretario General -->
             <div class="solo-uniformes">
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Dorsal (1-99)</label>
-              <input id="j-dorsal" type="number" min="1" max="99" class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: 10" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Dorsal Oficial (1-99)</label>
+              <input id="j-dorsal" type="number" min="1" max="99" class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="Ej: 10" />
             </div>
-            <div class="solo-uniformes">
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Talla Uniforme</label>
-              <input id="j-talla" class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: 6, 8, 10, S, M" />
+            <div class="solo-directiva">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Código COMET (opcional)</label>
+              <input id="j-comet-cod" class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="Ej: BOL-12345" />
             </div>
 
             <div class="md:col-span-2">
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nombre del Tutor *</label>
-              <input id="t-nombre" required class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: Carlos Mamani" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nombre del Tutor *</label>
+              <input id="t-nombre" required class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="Ej: Carlos Mamani" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">WhatsApp del Tutor *</label>
-              <input id="t-whatsapp" required class="w-full px-3 py-2 border rounded-lg" placeholder="59170000000" />
-            </div>
-            <div class="solo-directiva">
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Código COMET (opcional)</label>
-              <input id="j-comet-cod" class="w-full px-3 py-2 border rounded-lg" placeholder="Ej: BOL-12345" />
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">WhatsApp del Tutor *</label>
+              <input id="t-whatsapp" required class="w-full px-3 py-2 border rounded-xl text-sm" placeholder="59170000000" />
             </div>
 
-            <div class="md:col-span-3 flex flex-wrap items-center gap-5 pt-1">
+            <div class="md:col-span-4 flex flex-wrap items-center gap-5 pt-1 border-t border-slate-100">
               <label class="flex items-center gap-2 text-sm font-medium cursor-pointer">
                 <input id="j-apto" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
                 Apto para jugar partidos (Competencia)
@@ -189,31 +207,36 @@
                 <input id="j-comet" type="checkbox" class="w-4 h-4 accent-emerald-600" />
                 Habilitado COMET
               </label>
-              <label class="solo-uniformes flex items-center gap-2 text-sm font-medium cursor-pointer">
-                <input id="j-uniforme" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-                Tiene Uniforme
+              <label class="flex items-center gap-2 text-sm font-semibold text-amber-800 cursor-pointer">
+                <input id="j-becado" type="checkbox" class="w-4 h-4 accent-amber-600" />
+                🎓 Jugador Becado (exento de mensualidad)
               </label>
             </div>
 
-            <div class="flex justify-end">
-              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-lg transition">
-                Guardar
+            <div id="j-beca-motivo-box" class="hidden md:col-span-3">
+              <label class="block text-xs font-bold uppercase text-amber-700 mb-1">Motivo de Beca</label>
+              <input id="j-motivo-beca" class="w-full px-3 py-2 border border-amber-300 bg-amber-50/40 rounded-xl text-sm" placeholder="Ej: Vive en el barrio / Apoyo social / Mérito deportivo" />
+            </div>
+
+            <div class="md:col-span-4 flex justify-end">
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-sm transition">
+                Guardar Jugador
               </button>
             </div>
           </form>
         </section>
 
         <!-- LISTADO DEL PLANTEL -->
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <h2 class="text-lg font-bold">Plantel Registrado</h2>
+            <h2 class="text-base md:text-lg font-extrabold">Plantel Registrado</h2>
             <div class="flex flex-wrap gap-2">
-              <select id="filtro-grupo" class="px-3 py-1.5 border rounded-lg text-sm bg-white">
+              <select id="filtro-grupo" class="px-3 py-1.5 border rounded-xl text-xs md:text-sm bg-white">
                 <option value="">Todos los grupos</option>
                 <option value="Club Deportivo Kanú">Club Deportivo Kanú</option>
                 <option value="Escuela Kanú">Escuela Kanú</option>
               </select>
-              <select id="filtro-categoria" class="px-3 py-1.5 border rounded-lg text-sm bg-white">
+              <select id="filtro-categoria" class="px-3 py-1.5 border rounded-xl text-xs md:text-sm bg-white">
                 <option value="">Todas las categorías</option>
               </select>
             </div>
@@ -221,14 +244,14 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
-                <tr class="border-b bg-slate-50 text-slate-600">
+                <tr class="border-b bg-slate-50 text-slate-600 text-xs uppercase">
                   <th class="p-3 solo-uniformes">Dorsal</th>
                   <th class="p-3">Jugador/a</th>
                   <th class="p-3">Categoría</th>
                   <th class="p-3">Grupo</th>
                   <th class="p-3">Estado</th>
                   <th class="p-3">COMET</th>
-                  <th class="p-3 solo-uniformes">Uniforme</th>
+                  <th class="p-3 solo-uniformes">Pedidos</th>
                   <th class="p-3">Tutor</th>
                   <th class="p-3">Acción</th>
                 </tr>
@@ -239,135 +262,242 @@
         </section>
       </div>
 
-      <!-- ==================== PESTAÑA 2: UNIFORMES Y DORSALES (Solo Root y Sec. General) ==================== -->
+      <!-- ==================== PESTAÑA 2: UNIFORMES, DORSALES Y PEDIDOS ==================== -->
       <div id="tab-uniformes" class="tab-panel hidden space-y-6">
+
         <details id="config-categorias-box" class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200">
-          <summary class="font-bold text-slate-800 cursor-pointer select-none">
+          <summary class="font-extrabold text-slate-800 cursor-pointer select-none">
             ⚙️ Habilitar Categorías y Equipos A / B según Convocatoria
           </summary>
           <div class="mt-4 space-y-4">
             <p class="text-xs text-slate-500">
-              Activa o desactiva categorías. Si presentas dos equipos en una categoría, usa <strong>Dividir A/B</strong> (los refuerzos respetarán estrictamente A→A y B→B).
+              Activa o desactiva categorías. Si presentas dos equipos en una categoría, usa <strong>Dividir A/B</strong> (los refuerzos respetarán estrictamente A→A y B→B, y los dorsales seguirán siendo únicos en toda la categoría).
             </p>
             <div id="lista-categorias-toggle" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2"></div>
 
             <form id="nueva-cat-form" class="pt-3 border-t flex flex-wrap items-end gap-2">
               <div>
-                <label class="block text-[11px] font-semibold uppercase text-slate-500">Nueva Categoría</label>
-                <input id="nc-nombre" required placeholder="Ej: Sub-20" class="px-3 py-1.5 border rounded-lg text-sm" />
+                <label class="block text-[11px] font-bold uppercase text-slate-500">Nueva Categoría</label>
+                <input id="nc-nombre" required placeholder="Ej: Sub-20" class="px-3 py-1.5 border rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold uppercase text-slate-500">Equipo</label>
-                <select id="nc-equipo" class="px-3 py-1.5 border rounded-lg text-sm bg-white">
+                <label class="block text-[11px] font-bold uppercase text-slate-500">Equipo</label>
+                <select id="nc-equipo" class="px-3 py-1.5 border rounded-xl text-sm bg-white">
                   <option value="unico">Único</option>
                   <option value="A">Equipo A</option>
                   <option value="B">Equipo B</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold uppercase text-slate-500">Rama</label>
-                <select id="nc-rama" class="px-3 py-1.5 border rounded-lg text-sm bg-white">
+                <label class="block text-[11px] font-bold uppercase text-slate-500">Rama</label>
+                <select id="nc-rama" class="px-3 py-1.5 border rounded-xl text-sm bg-white">
                   <option value="mixto">Mixto</option>
                   <option value="masculino">Masculino</option>
                   <option value="femenino">Femenino</option>
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold uppercase text-slate-500">Nivel Edad (Orden)</label>
-                <input id="nc-orden" type="number" required placeholder="Ej: 16" class="w-24 px-3 py-1.5 border rounded-lg text-sm" />
+                <label class="block text-[11px] font-bold uppercase text-slate-500">Nivel Edad (Orden)</label>
+                <input id="nc-orden" type="number" required placeholder="Ej: 16" class="w-24 px-3 py-1.5 border rounded-xl text-sm" />
               </div>
               <div>
-                <label class="block text-[11px] font-semibold uppercase text-slate-500">Titulares</label>
-                <input id="nc-titulares" type="number" value="11" class="w-20 px-3 py-1.5 border rounded-lg text-sm" />
+                <label class="block text-[11px] font-bold uppercase text-slate-500">Titulares</label>
+                <input id="nc-titulares" type="number" value="11" class="w-20 px-3 py-1.5 border rounded-xl text-sm" />
               </div>
-              <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-1.5 rounded-lg">
+              <button type="submit" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold px-4 py-1.5 rounded-xl">
                 + Agregar
               </button>
             </form>
           </div>
         </details>
 
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
           <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
             <div>
-              <h2 class="text-lg font-bold">Mapa de Dorsales Disponibles (1 al 99)</h2>
-              <p class="text-xs text-slate-500">Verifica qué números están libres antes de asignar o pedir camisetas.</p>
+              <h2 class="text-base md:text-lg font-extrabold">Mapa de Dorsales Oficiales (1 al 99)</h2>
+              <p class="text-xs text-slate-500">Número único entre grupos (Club/Escuela), equipos A/B y categorías protegidas.</p>
             </div>
-            <select id="uni-categoria" class="px-3 py-2 border rounded-lg bg-white text-sm font-semibold"></select>
+            <select id="uni-categoria" class="px-3 py-2 border rounded-xl bg-white text-sm font-bold"></select>
           </div>
 
           <div id="institucional-banner" class="hidden mb-4 p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-xs font-medium">
             🏆 <strong>Indumentaria Institucional del Club:</strong> En Primera de Honor las camisetas pertenecen al club y su numeración es independiente de Sub-14 a Sub-19.
           </div>
 
-          <div class="flex flex-wrap gap-4 text-xs font-medium mb-4">
+          <div class="flex flex-wrap gap-4 text-xs font-semibold mb-4">
             <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-emerald-100 border border-emerald-400 inline-block"></span> Libre</span>
-            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-red-500 inline-block"></span> Ocupado aquí</span>
-            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Bloqueado por misma línea</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-red-500 inline-block"></span> Ocupado en esta categoría</span>
+            <span class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded bg-amber-400 inline-block"></span> Bloqueado por categoría protegida</span>
           </div>
 
           <div id="dorsal-detalle-box" class="hidden mb-4 p-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-medium"></div>
           <div id="dorsales-grid" class="grid grid-cols-10 sm:grid-cols-12 md:grid-cols-15 gap-1.5"></div>
         </section>
 
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-emerald-200 space-y-4">
+          <div>
+            <h2 class="text-base md:text-lg font-extrabold text-slate-900">👕 Registrar Pedido de Indumentaria</h2>
+            <p class="text-xs text-slate-500">Cada jugador puede tener múltiples pedidos: <strong>Uniforme Oficial</strong>, <strong>Uniforme de Entrenamiento</strong>, <strong>Deportivo</strong> y <strong>Otros</strong>.</p>
+          </div>
+
+          <div id="pedido-alert" class="hidden p-3 rounded-xl text-sm"></div>
+
+          <form id="pedido-form" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 items-end">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Jugador/a *</label>
+              <select id="ped-jugador" required class="w-full px-3 py-2 border rounded-xl bg-white text-sm"></select>
+            </div>
+
             <div>
-              <h2 class="text-lg font-bold">Control de Uniformes y Pedidos</h2>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tipo de Pedido *</label>
+              <select id="ped-tipo" required class="w-full px-3 py-2 border rounded-xl bg-white text-sm font-bold">
+                <option value="uniforme_oficial">⚽ Uniforme Oficial</option>
+                <option value="uniforme_entrenamiento">🏃 Uniforme Entrenamiento</option>
+                <option value="deportivo">🧥 Deportivo / Buzo</option>
+                <option value="otros">📦 Otros</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Talla *</label>
+              <input id="ped-talla" required placeholder="Ej: 8, 10, S, M, L" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Dorsal (1-99)</label>
+              <input id="ped-dorsal" type="number" min="1" max="99" placeholder="Ej: 10" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Cantidad *</label>
+              <input id="ped-cantidad" type="number" min="1" value="1" required class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Detalle / Prenda (si es Otros)</label>
+              <input id="ped-desc" placeholder="Ej: Medias blancas, Polera, Arquero..." class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Estado Pedido</label>
+              <select id="ped-estado-pedido" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
+                <option value="pendiente_pedir">⏳ Pendiente de pedir</option>
+                <option value="en_confeccion">🧵 En confección</option>
+                <option value="listo_entrega">📦 Listo para entrega</option>
+                <option value="entregado">✅ Entregado</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Estado Pago</label>
+              <select id="ped-estado-pago" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
+                <option value="pendiente">Pendiente</option>
+                <option value="parcial">Adelanto / Parcial</option>
+                <option value="pagado">Pagado</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Monto (Bs.)</label>
+              <input id="ped-monto" type="number" step="0.01" min="0" value="0" class="w-full px-3 py-2 border rounded-xl text-sm" />
+            </div>
+
+            <div>
+              <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 px-4 rounded-xl text-sm shadow-sm transition">
+                + Agregar Pedido
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 class="text-base md:text-lg font-extrabold">Historial y Control de Pedidos</h2>
               <p id="uni-resumen" class="text-xs text-slate-500"></p>
             </div>
-            <button id="btn-copiar-pedido" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-              Copiar Pedido Pendiente para WhatsApp
+            <button id="btn-copiar-pedido" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs md:text-sm font-bold px-4 py-2 rounded-xl shadow-sm">
+              📲 Copiar Lista Filtrada para WhatsApp
             </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-3 bg-slate-50 rounded-xl border">
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Categoría</label>
+              <select id="ped-filtro-cat" class="w-full px-3 py-1.5 border rounded-xl bg-white text-sm">
+                <option value="">Todas las categorías</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Tipo de Prenda</label>
+              <select id="ped-filtro-tipo" class="w-full px-3 py-1.5 border rounded-xl bg-white text-sm">
+                <option value="">Todos los tipos</option>
+                <option value="uniforme_oficial">Uniforme Oficial</option>
+                <option value="uniforme_entrenamiento">Uniforme de Entrenamiento</option>
+                <option value="deportivo">Deportivo / Buzo</option>
+                <option value="otros">Otros</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1">Estado</label>
+              <select id="ped-filtro-estado" class="w-full px-3 py-1.5 border rounded-xl bg-white text-sm">
+                <option value="">Todos los estados</option>
+                <option value="pendiente_pedir">Pendiente de pedir</option>
+                <option value="en_confeccion">En confección</option>
+                <option value="listo_entrega">Listo para entrega</option>
+                <option value="entregado">Entregado</option>
+              </select>
+            </div>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
-                <tr class="border-b bg-slate-50 text-slate-600">
-                  <th class="p-3">Dorsal</th>
+                <tr class="border-b bg-slate-50 text-slate-600 text-xs uppercase">
                   <th class="p-3">Jugador/a</th>
-                  <th class="p-3">Talla</th>
-                  <th class="p-3">Estado Uniforme</th>
-                  <th class="p-3">Acción</th>
+                  <th class="p-3">Tipo de Pedido</th>
+                  <th class="p-3">Talla / # / Cant.</th>
+                  <th class="p-3">Estado Pedido</th>
+                  <th class="p-3">Pago</th>
+                  <th class="p-3">Acciones</th>
                 </tr>
               </thead>
-              <tbody id="uni-table" class="divide-y"></tbody>
+              <tbody id="pedidos-table" class="divide-y"></tbody>
             </table>
           </div>
         </section>
       </div>
 
-      <!-- ==================== PESTAÑA 3: ASISTENCIA DIARIA (Solo Root y Profes) ==================== -->
+      <!-- ==================== PESTAÑA 3: ASISTENCIA DIARIA ==================== -->
       <div id="tab-asistencia" class="tab-panel hidden space-y-6">
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <div class="flex flex-wrap items-end gap-4 mb-5">
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
+          <div class="flex flex-wrap items-end gap-3 mb-5">
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría / Equipo</label>
-              <select id="asis-categoria" class="px-3 py-2 border rounded-lg bg-white text-sm"></select>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Categoría / Equipo</label>
+              <select id="asis-categoria" class="px-3 py-2 border rounded-xl bg-white text-sm font-semibold"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Grupo</label>
-              <select id="asis-grupo" class="px-3 py-2 border rounded-lg bg-white text-sm">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Grupo</label>
+              <select id="asis-grupo" class="px-3 py-2 border rounded-xl bg-white text-sm">
                 <option value="">Todos (Club + Escuela)</option>
                 <option value="Club Deportivo Kanú">Club Deportivo Kanú</option>
                 <option value="Escuela Kanú">Escuela Kanú</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Fecha de Entrenamiento</label>
-              <input id="asis-fecha" type="date" class="px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Fecha</label>
+              <input id="asis-fecha" type="date" class="px-3 py-2 border rounded-xl text-sm" />
             </div>
-            <button id="btn-cargar-asis" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+            <button id="btn-cargar-asis" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold px-4 py-2 rounded-xl">
               Cargar Lista
             </button>
           </div>
 
-          <div id="asis-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
-          <div id="asis-lista" class="divide-y border rounded-xl overflow-hidden"></div>
+          <div id="asis-alert" class="hidden mb-4 p-3 rounded-xl text-sm"></div>
+          <div id="asis-lista" class="divide-y border rounded-2xl overflow-hidden"></div>
 
           <div class="flex justify-end mt-5">
-            <button id="btn-guardar-asis" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-6 py-2.5 rounded-lg transition">
+            <button id="btn-guardar-asis" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2.5 rounded-xl shadow-sm transition">
               Guardar Asistencia del Día
             </button>
           </div>
@@ -376,45 +506,44 @@
 
       <!-- ==================== PESTAÑA 4: CONVOCADOS ==================== -->
       <div id="tab-convocados" class="tab-panel hidden space-y-6">
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold mb-1">Generador Automático de Convocados</h2>
-          <p class="text-xs text-slate-500 mb-4">Incluye solo jugadores <strong>Aptos para competencia</strong> y respeta estrictamente las líneas <strong>A→A</strong> y <strong>B→B</strong>.</p>
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-base md:text-lg font-extrabold mb-1">Generador Automático de Convocados</h2>
+          <p class="text-xs text-slate-500 mb-4">Respeta estrictamente las líneas: <strong>Club Deportivo Kanú → Club Deportivo Kanú</strong>, <strong>Escuela Kanú → Escuela Kanú</strong> y <strong>Equipo A → A / B → B</strong>.</p>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-6 gap-3 mb-4">
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría</label>
-              <select id="conv-categoria" class="w-full px-3 py-2 border rounded-lg bg-white text-sm font-semibold"></select>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Categoría</label>
+              <select id="conv-categoria" class="w-full px-3 py-2 border rounded-xl bg-white text-sm font-bold"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Grupo</label>
-              <select id="conv-grupo" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Grupo</label>
+              <select id="conv-grupo" class="w-full px-3 py-2 border rounded-xl bg-white text-sm font-semibold">
                 <option value="Club Deportivo Kanú">Club Deportivo Kanú</option>
                 <option value="Escuela Kanú">Escuela Kanú</option>
-                <option value="">Ambos Grupos</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Desde</label>
-              <input id="conv-inicio" type="date" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Desde</label>
+              <input id="conv-inicio" type="date" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Hasta</label>
-              <input id="conv-fin" type="date" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Hasta</label>
+              <input id="conv-fin" type="date" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mín. Asist.</label>
-              <input id="conv-minimo" type="number" min="0" value="3" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mín. Asist.</label>
+              <input id="conv-minimo" type="number" min="0" value="3" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Cupo</label>
-              <input id="conv-cupo" type="number" min="1" placeholder="Auto" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Cupo</label>
+              <input id="conv-cupo" type="number" min="1" placeholder="Auto" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
           </div>
 
-          <div class="mb-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="mb-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
-              <span id="conv-extras-titulo" class="text-xs font-bold uppercase text-slate-600">Refuerzos permitidos desde categorías inferiores:</span>
-              <label class="flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+              <span id="conv-extras-titulo" class="text-xs font-extrabold uppercase text-slate-600">Refuerzos permitidos desde categorías inferiores:</span>
+              <label class="flex items-center gap-2 text-xs font-bold text-slate-700 cursor-pointer">
                 <input id="conv-req-comet" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
                 Exigir COMET habilitado
               </label>
@@ -422,22 +551,22 @@
             <div id="conv-extras-container" class="flex flex-wrap gap-2"></div>
           </div>
 
-          <div class="flex flex-wrap gap-3 mb-5">
-            <button id="btn-generar-conv" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+          <div class="flex flex-wrap gap-2.5 mb-5">
+            <button id="btn-generar-conv" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-xl text-sm shadow-sm">
               Generar Lista
             </button>
-            <button id="btn-copiar-conv" class="hidden bg-slate-800 hover:bg-slate-700 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+            <button id="btn-copiar-conv" class="hidden bg-slate-800 hover:bg-slate-700 text-white font-bold px-5 py-2 rounded-xl text-sm">
               Copiar Lista Rápida
             </button>
-            <button id="btn-ia-conv" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+            <button id="btn-ia-conv" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-5 py-2 rounded-xl text-sm">
               ✨ Comunicado IA para WhatsApp
             </button>
           </div>
 
-          <div id="conv-ia-box" class="hidden mb-5 p-4 rounded-xl bg-indigo-50 border border-indigo-200 space-y-2">
+          <div id="conv-ia-box" class="hidden mb-5 p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase text-indigo-800">Comunicado generado por Google AI</span>
-              <button onclick="copiarTexto('conv-ia-texto')" class="text-xs bg-indigo-600 text-white px-3 py-1 rounded-lg font-semibold">Copiar texto</button>
+              <span class="text-xs font-extrabold uppercase text-indigo-800">Comunicado generado por Google AI</span>
+              <button onclick="copiarTexto('conv-ia-texto')" class="text-xs bg-indigo-600 text-white px-3 py-1 rounded-lg font-bold">Copiar texto</button>
             </div>
             <pre id="conv-ia-texto" class="whitespace-pre-wrap text-sm text-slate-800 font-sans"></pre>
           </div>
@@ -445,7 +574,7 @@
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
-                <tr class="border-b bg-slate-50 text-slate-600">
+                <tr class="border-b bg-slate-50 text-slate-600 text-xs uppercase">
                   <th class="p-3">#</th>
                   <th class="p-3 solo-uniformes">Dorsal</th>
                   <th class="p-3">Jugador/a</th>
@@ -462,34 +591,36 @@
         </section>
       </div>
 
-      <!-- ==================== PESTAÑA 5: PAGOS Y COMPROBANTES (Root, Presidente y Sec. General) ==================== -->
+      <!-- ==================== PESTAÑA 5: PAGOS, BECADOS Y COMPROBANTES ==================== -->
       <div id="tab-pagos" class="tab-panel hidden space-y-6">
-
-        <!-- TARIFA OFICIAL DE MENSUALIDAD (1 cambio único al comienzo del año por Presidente, Sec. General o Root) -->
         <section class="bg-white p-5 rounded-2xl shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div class="text-xs font-bold uppercase text-slate-400">Tarifa Oficial de Mensualidad del Club</div>
+            <div class="text-xs font-extrabold uppercase text-slate-400">Tarifa Oficial de Mensualidad Anual</div>
             <div class="flex items-center gap-3 mt-1">
               <span id="tarifa-monto-display" class="text-2xl font-extrabold text-slate-900">Bs. --</span>
-              <span id="tarifa-estado-badge" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-600"></span>
+              <span id="tarifa-estado-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-600"></span>
             </div>
             <p class="text-xs text-slate-500 mt-1">
-              El monto se fija <strong>una sola vez al comienzo del año</strong> y se mantiene todo el año. Quienes falten más de <strong>2 semanas o 10 días hábiles</strong> quedan exentos ese mes.
+              Se fija <strong>1 sola vez al comienzo del año</strong> y genera automáticamente las 12 mensualidades. Becados y alumnos con &gt;2 semanas o 10 días de falta (&le;50% del mes) quedan exentos.
             </p>
           </div>
-
           <div id="tarifa-accion-box"></div>
         </section>
 
-        <!-- GESTIÓN DE CUOTAS MENSUALES -->
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold mb-4">Control de Mensualidades y Comprobantes</h2>
-          <div id="pagos-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-base md:text-lg font-extrabold">Control de Mensualidades y Comprobantes</h2>
+            <button id="btn-abrir-recordatorios" class="bg-amber-500 hover:bg-amber-600 text-white text-xs md:text-sm font-bold px-4 py-2 rounded-xl shadow-sm">
+              📢 Recordatorios Inicio de Mes (IA / WA)
+            </button>
+          </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end mb-5 p-4 bg-slate-50 rounded-xl border">
+          <div id="pagos-alert" class="hidden p-3 rounded-xl text-sm"></div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3 items-end p-4 bg-slate-50 rounded-2xl border">
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Mes</label>
-              <select id="pago-mes" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Mes</label>
+              <select id="pago-mes" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
                 <option value="1">Enero</option><option value="2">Febrero</option><option value="3">Marzo</option>
                 <option value="4">Abril</option><option value="5">Mayo</option><option value="6">Junio</option>
                 <option value="7">Julio</option><option value="8">Agosto</option><option value="9">Septiembre</option>
@@ -497,25 +628,25 @@
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Año</label>
-              <input id="pago-anio" type="number" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Año</label>
+              <input id="pago-anio" type="number" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Vencimiento</label>
-              <input id="pago-vencimiento" type="date" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Vencimiento</label>
+              <input id="pago-vencimiento" type="date" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
-            <button id="btn-cargar-pagos" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
+            <button id="btn-cargar-pagos" class="bg-slate-800 hover:bg-slate-700 text-white text-sm font-bold px-4 py-2 rounded-xl">
               Ver Mes
             </button>
-            <button id="btn-generar-mes" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg">
-              Generar / Sincronizar Mes
+            <button id="btn-generar-mes" class="bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold px-4 py-2 rounded-xl">
+              Sincronizar Mes
             </button>
           </div>
 
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
-                <tr class="border-b bg-slate-50 text-slate-600">
+                <tr class="border-b bg-slate-50 text-slate-600 text-xs uppercase">
                   <th class="p-3">Jugador/a</th>
                   <th class="p-3">Tutor</th>
                   <th class="p-3">Monto</th>
@@ -529,53 +660,54 @@
         </section>
       </div>
 
-      <!-- ==================== PESTAÑA 6: ENTRENADORES Y ROLES (Root, Presidente y Sec. General) ==================== -->
+      <!-- ==================== PESTAÑA 6: PERSONAL Y ROLES ==================== -->
       <div id="tab-equipo" class="tab-panel hidden space-y-6">
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold mb-1">Vincular Entrenadores y Directiva</h2>
-          <p class="text-xs text-slate-500 mb-4">Primero crea el usuario en <strong>Supabase → Authentication → Users</strong> y luego vincúlalo aquí con su rol.</p>
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-base md:text-lg font-extrabold mb-1">Vincular Entrenadores y Directiva</h2>
+          <p class="text-xs text-slate-500 mb-4">Crea primero el usuario en <strong>Supabase → Authentication → Users</strong> (con Auto Confirm) y vincúlalo aquí con su correo.</p>
 
-          <div id="equipo-alert" class="hidden mb-4 p-3 rounded-lg text-sm"></div>
+          <div id="equipo-alert" class="hidden mb-4 p-3 rounded-xl text-sm"></div>
 
           <form id="equipo-form" class="grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Correo registrado *</label>
-              <input id="eq-correo" type="email" required placeholder="profe@club.com" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Correo registrado *</label>
+              <input id="eq-correo" type="email" required placeholder="profe@club.com" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nombre Completo *</label>
-              <input id="eq-nombre" required placeholder="Prof. Luis Morales" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nombre Completo *</label>
+              <input id="eq-nombre" required placeholder="Prof. Luis Morales" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Rol *</label>
-              <select id="eq-rol" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Rol *</label>
+              <select id="eq-rol" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
                 <option value="entrenador">Entrenador / Profesor</option>
                 <option value="presidente">Presidente/a</option>
                 <option value="secretario_general">Secretario General</option>
+                <option value="administrador">Administrador</option>
               </select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría (si es Profe)</label>
-              <select id="eq-categoria" class="w-full px-3 py-2 border rounded-lg bg-white text-sm"></select>
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Categoría (si es Profe)</label>
+              <select id="eq-categoria" class="w-full px-3 py-2 border rounded-xl bg-white text-sm"></select>
             </div>
             <div>
-              <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">WhatsApp</label>
-              <input id="eq-telefono" placeholder="59170000000" class="w-full px-3 py-2 border rounded-lg text-sm" />
+              <label class="block text-xs font-bold uppercase text-slate-500 mb-1">WhatsApp</label>
+              <input id="eq-telefono" placeholder="59170000000" class="w-full px-3 py-2 border rounded-xl text-sm" />
             </div>
             <div class="md:col-span-5 flex justify-end pt-2">
-              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2 rounded-lg text-sm">
+              <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-5 py-2 rounded-xl text-sm">
                 Vincular Usuario
               </button>
             </div>
           </form>
         </section>
 
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200">
-          <h2 class="text-lg font-bold mb-4">Personal Activo del Club</h2>
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200">
+          <h2 class="text-base md:text-lg font-extrabold mb-4">Personal Activo del Club</h2>
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse text-sm">
               <thead>
-                <tr class="border-b bg-slate-50 text-slate-600">
+                <tr class="border-b bg-slate-50 text-slate-600 text-xs uppercase">
                   <th class="p-3">Nombre</th>
                   <th class="p-3">Rol</th>
                   <th class="p-3">Categoría Asignada</th>
@@ -590,24 +722,24 @@
 
       <!-- ==================== PESTAÑA 7: ASISTENTE GOOGLE AI ==================== -->
       <div id="tab-ia" class="tab-panel hidden space-y-6">
-        <section class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
+        <section class="bg-white p-5 md:p-6 rounded-2xl shadow-sm border border-slate-200 space-y-4">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <div>
-              <h2 class="text-lg font-bold text-slate-900">✨ Asistente Inteligente del Club (Google AI)</h2>
-              <p class="text-xs text-slate-500">Consulta información de categorías, grupos, habilitaciones COMET y reportes de gestión.</p>
+              <h2 class="text-base md:text-lg font-extrabold text-slate-900">✨ Asistente Inteligente del Club (Google AI)</h2>
+              <p class="text-xs text-slate-500">Consulta datos de categorías, grupos, becados y habilitaciones COMET.</p>
             </div>
-            <button onclick="abrirModalAI()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-semibold">
+            <button onclick="abrirModalAI()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-xl font-bold">
               🔑 Configurar API Key
             </button>
           </div>
 
           <div class="flex flex-wrap gap-2">
-            <button onclick="ejecutarConsultaIA('Genera un resumen ejecutivo con el total de jugadores por categoría, separados entre Club Deportivo Kanú y Escuela Kanú, y el porcentaje habilitado en COMET.')"
-              class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-semibold px-3.5 py-2 rounded-lg">
-              📊 Resumen por Grupos y Categorías
+            <button onclick="ejecutarConsultaIA('Genera un resumen ejecutivo con el total de jugadores por categoría, separados entre Club Deportivo Kanú y Escuela Kanú, cuántos son becados y el porcentaje habilitado en COMET.')"
+              class="bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200 text-xs font-bold px-3.5 py-2 rounded-xl">
+              📊 Resumen por Grupos y Becados
             </button>
-            <button onclick="ejecutarConsultaIA('Revisa qué jugadores aptos para competir aún NO tienen habilitado su registro COMET, ordenados por categoría y grupo, para gestionar su habilitación.')"
-              class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-semibold px-3.5 py-2 rounded-lg">
+            <button onclick="ejecutarConsultaIA('Revisa qué jugadores aptos para competir aún NO tienen habilitado su registro COMET, ordenados por categoría y grupo.')"
+              class="bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold px-3.5 py-2 rounded-xl">
               🪪 Pendientes de COMET
             </button>
           </div>
@@ -615,15 +747,15 @@
           <div class="flex flex-col sm:flex-row gap-2">
             <input id="ia-prompt-input" class="flex-1 px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               placeholder="Pregunta algo sobre el club..." />
-            <button id="btn-enviar-ia" class="bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-6 py-2.5 rounded-xl text-sm">
+            <button id="btn-enviar-ia" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-6 py-2.5 rounded-xl text-sm">
               Consultar IA
             </button>
           </div>
 
-          <div id="ia-respuesta-box" class="hidden p-5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+          <div id="ia-respuesta-box" class="hidden p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="text-xs font-bold uppercase text-indigo-700">Respuesta de Gemini</span>
-              <button onclick="copiarTexto('ia-respuesta-texto')" class="text-xs bg-slate-800 text-white px-3 py-1 rounded-lg font-semibold">Copiar</button>
+              <span class="text-xs font-extrabold uppercase text-indigo-700">Respuesta de Gemini</span>
+              <button onclick="copiarTexto('ia-respuesta-texto')" class="text-xs bg-slate-800 text-white px-3 py-1 rounded-lg font-bold">Copiar</button>
             </div>
             <div id="ia-respuesta-texto" class="whitespace-pre-wrap text-sm text-slate-800 leading-relaxed"></div>
           </div>
@@ -633,23 +765,123 @@
     </main>
   </div>
 
-  <!-- ==================== MODAL 1: REGISTRAR PAGO Y SUBIR COMPROBANTE ==================== -->
+  <!-- ==================== MODAL: RECORDATORIOS INICIO DE MES ==================== -->
+  <div id="recordatorios-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl space-y-4 max-h-[90vh] flex flex-col">
+      <div class="flex items-center justify-between border-b pb-3">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">📢 Recordatorios de Mensualidad (Inicio de Mes)</h3>
+          <p id="rec-mes-subtitulo" class="text-xs text-slate-500"></p>
+        </div>
+        <button onclick="cerrarModalRecordatorios()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border">
+        <span id="rec-pendientes-count" class="text-xs font-bold text-slate-700"></span>
+        <button id="btn-generar-mensajes-ia-lote" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl">
+          ✨ Personalizar todos con Google AI
+        </button>
+      </div>
+
+      <div id="lista-recordatorios-body" class="overflow-y-auto space-y-3 flex-1 pr-1"></div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: EDITAR PEDIDO DE INDUMENTARIA ==================== -->
+  <div id="pedido-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="eped-titulo" class="text-lg font-extrabold">Editar Pedido</h3>
+        <button onclick="cerrarModalPedido()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
+      </div>
+      <div id="eped-error" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs border border-red-200"></div>
+      <input type="hidden" id="eped-id" />
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Tipo de Prenda</label>
+            <select id="eped-tipo" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
+              <option value="uniforme_oficial">Uniforme Oficial</option>
+              <option value="uniforme_entrenamiento">Uniforme Entrenamiento</option>
+              <option value="deportivo">Deportivo / Buzo</option>
+              <option value="otros">Otros</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Talla</label>
+            <input id="eped-talla" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Dorsal</label>
+            <input id="eped-dorsal" type="number" min="1" max="99" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Cantidad</label>
+            <input id="eped-cantidad" type="number" min="1" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Monto (Bs.)</label>
+            <input id="eped-monto" type="number" step="0.01" min="0" class="w-full px-3 py-2 border rounded-xl text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Detalle / Descripción</label>
+          <input id="eped-desc" class="w-full px-3 py-2 border rounded-xl text-sm" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Estado Pedido</label>
+            <select id="eped-estado-pedido" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
+              <option value="pendiente_pedir">Pendiente de pedir</option>
+              <option value="en_confeccion">En confección</option>
+              <option value="listo_entrega">Listo para entrega</option>
+              <option value="entregado">Entregado</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Estado Pago</label>
+            <select id="eped-estado-pago" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
+              <option value="pendiente">Pendiente</option>
+              <option value="parcial">Parcial</option>
+              <option value="pagado">Pagado</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-between pt-3 border-t">
+        <button id="btn-eliminar-pedido" class="px-3 py-2 rounded-xl text-xs font-bold bg-red-50 text-red-700 hover:bg-red-100">Eliminar</button>
+        <div class="flex gap-2">
+          <button onclick="cerrarModalPedido()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+          <button id="btn-guardar-pedido" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">Guardar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: REGISTRAR PAGO Y SUBIR COMPROBANTE ==================== -->
   <div id="cobro-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-slate-900">Registrar Pago de Mensualidad</h3>
+        <h3 class="text-lg font-extrabold text-slate-900">Registrar Pago de Mensualidad</h3>
         <button onclick="cerrarModalCobro()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
       <div id="cobro-resumen" class="p-3 rounded-xl bg-slate-50 border text-xs space-y-1 text-slate-700"></div>
-      <div id="cobro-error" class="hidden p-3 rounded-lg bg-red-50 text-red-700 text-xs border border-red-200"></div>
+      <div id="cobro-error" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs border border-red-200"></div>
 
       <input type="hidden" id="cobro-pago-id" />
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Método de Pago *</label>
-          <select id="cobro-metodo" class="w-full px-3 py-2 border rounded-lg bg-white text-sm font-medium">
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Método de Pago *</label>
+          <select id="cobro-metodo" class="w-full px-3 py-2 border rounded-xl bg-white text-sm font-bold">
             <option value="efectivo">💵 Efectivo</option>
             <option value="qr">📱 Pago por QR</option>
             <option value="transferencia">🏦 Transferencia Bancaria</option>
@@ -657,31 +889,31 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Subir Comprobante del Tutor (Foto o PDF)</label>
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Subir Comprobante del Tutor (Foto o PDF)</label>
           <input id="cobro-archivo" type="file" accept="image/*,application/pdf"
-            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border rounded-lg p-1.5" />
+            class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-emerald-50 file:text-emerald-700 hover:file:bg-emerald-100 border rounded-xl p-1.5" />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Nro. Operación / Nota (opcional)</label>
-          <input id="cobro-obs" placeholder="Ej: Transf. Banco Unión #88412" class="w-full px-3 py-2 border rounded-lg text-sm" />
+          <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Nro. Operación / Nota (opcional)</label>
+          <input id="cobro-obs" placeholder="Ej: Transf. Banco Unión #88412" class="w-full px-3 py-2 border rounded-xl text-sm" />
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t">
-        <button onclick="cerrarModalCobro()" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">Cancelar</button>
-        <button id="btn-confirmar-cobro" class="px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
-          Confirmar y Generar Comprobante
+        <button onclick="cerrarModalCobro()" class="px-4 py-2 rounded-xl text-sm bg-slate-100 hover:bg-slate-200">Cancelar</button>
+        <button id="btn-confirmar-cobro" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
+          Confirmar y Emitir Recibo
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 2: COMPROBANTE DE PAGO GENERADO ==================== -->
+  <!-- ==================== MODAL: COMPROBANTE OFICIAL GENERADO ==================== -->
   <div id="recibo-modal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl space-y-4 max-h-[92vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Comprobante Oficial</span>
+        <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700">Comprobante Oficial</span>
         <button onclick="cerrarModalRecibo()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
@@ -703,72 +935,68 @@
         </div>
 
         <div class="border-t border-b border-dashed border-slate-300 py-3 flex items-center justify-between">
-          <span class="text-xs font-bold uppercase text-slate-600">Total Cancelado</span>
+          <span class="text-xs font-extrabold uppercase text-slate-600">Total Cancelado</span>
           <span id="rec-monto" class="text-xl font-extrabold text-emerald-700"></span>
         </div>
 
         <div class="text-[11px] text-slate-500 text-center space-y-1">
           <div>Registrado por: <strong id="rec-cobrador" class="text-slate-700"></strong></div>
           <div id="rec-adjunto-box" class="hidden pt-1">
-            <a id="rec-adjunto-link" href="#" target="_blank" class="text-indigo-600 underline font-semibold">📎 Ver comprobante adjunto del tutor</a>
+            <button type="button" id="btn-ver-adjunto-firmado" class="text-indigo-600 underline font-bold">📎 Ver comprobante adjunto del tutor</button>
           </div>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-        <button id="btn-descargar-recibo-png" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold py-2.5 px-3 rounded-lg">
+        <button id="btn-descargar-recibo-png" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl">
           📥 Descargar PNG
         </button>
-        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold py-2.5 px-3 rounded-lg">
+        <button onclick="window.print()" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl">
           🖨️ Imprimir / PDF
         </button>
-        <button id="btn-wa-recibo" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold py-2.5 px-3 rounded-lg">
+        <button id="btn-wa-recibo" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold py-2.5 px-3 rounded-xl">
           📲 Enviar WA
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 3: EDITAR JUGADOR ==================== -->
+  <!-- ==================== MODAL: EDITAR JUGADOR ==================== -->
   <div id="edit-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 id="edit-titulo" class="text-lg font-bold">Editar Jugador</h3>
+        <h3 id="edit-titulo" class="text-lg font-extrabold">Editar Jugador</h3>
         <button onclick="cerrarModal()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
 
-      <div id="edit-error" class="hidden p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200"></div>
+      <div id="edit-error" class="hidden p-3 rounded-xl bg-red-50 text-red-700 text-xs border border-red-200"></div>
 
       <input type="hidden" id="edit-id" />
       <div class="space-y-3">
         <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Categoría</label>
-            <select id="edit-categoria" class="w-full px-3 py-2 border rounded-lg bg-white text-sm"></select>
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Categoría</label>
+            <select id="edit-categoria" class="w-full px-3 py-2 border rounded-xl bg-white text-sm"></select>
           </div>
           <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Grupo</label>
-            <select id="edit-grupo" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Grupo</label>
+            <select id="edit-grupo" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
               <option value="Club Deportivo Kanú">Club Deportivo Kanú</option>
               <option value="Escuela Kanú">Escuela Kanú</option>
             </select>
           </div>
         </div>
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-2 gap-3">
           <div>
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Sexo</label>
-            <select id="edit-sexo" class="w-full px-3 py-2 border rounded-lg bg-white text-sm">
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Sexo</label>
+            <select id="edit-sexo" class="w-full px-3 py-2 border rounded-xl bg-white text-sm">
               <option value="M">Varón</option>
               <option value="F">Dama</option>
             </select>
           </div>
           <div class="solo-uniformes">
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Dorsal</label>
-            <input id="edit-dorsal" type="number" min="1" max="99" class="w-full px-3 py-2 border rounded-lg text-sm" />
-          </div>
-          <div class="solo-uniformes">
-            <label class="block text-xs font-semibold uppercase text-slate-500 mb-1">Talla</label>
-            <input id="edit-talla" class="w-full px-3 py-2 border rounded-lg text-sm" placeholder="10, S, M" />
+            <label class="block text-xs font-bold uppercase text-slate-500 mb-1">Dorsal Oficial</label>
+            <input id="edit-dorsal" type="number" min="1" max="99" class="w-full px-3 py-2 border rounded-xl text-sm" />
           </div>
         </div>
         <div class="flex flex-col gap-2 pt-1">
@@ -776,40 +1004,44 @@
             <input id="edit-apto" type="checkbox" class="w-4 h-4 accent-emerald-600" />
             Apto para jugar partidos (Competencia)
           </label>
-          <label class="solo-uniformes flex items-center gap-2 text-sm font-medium cursor-pointer">
-            <input id="edit-uniforme" type="checkbox" class="w-4 h-4 accent-emerald-600" />
-            Ya tiene uniforme entregado
-          </label>
           <label class="solo-directiva flex items-center gap-2 text-sm font-medium cursor-pointer">
             <input id="edit-comet" type="checkbox" class="w-4 h-4 accent-emerald-600" />
             Habilitado en COMET
           </label>
+          <label class="flex items-center gap-2 text-sm font-semibold text-amber-800 cursor-pointer">
+            <input id="edit-becado" type="checkbox" class="w-4 h-4 accent-amber-600" />
+            🎓 Jugador Becado (exento de mensualidad)
+          </label>
+        </div>
+        <div id="edit-beca-motivo-box" class="hidden">
+          <label class="block text-xs font-bold uppercase text-amber-700 mb-1">Motivo de Beca</label>
+          <input id="edit-motivo-beca" class="w-full px-3 py-2 border border-amber-300 rounded-xl text-sm" placeholder="Ej: Vive en el barrio / Apoyo social" />
         </div>
       </div>
 
       <div class="flex justify-end gap-2 pt-3 border-t">
-        <button onclick="cerrarModal()" class="px-4 py-2 rounded-lg text-sm bg-slate-100 hover:bg-slate-200">Cancelar</button>
-        <button id="btn-guardar-edicion" class="px-5 py-2 rounded-lg text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white">
+        <button onclick="cerrarModal()" class="px-4 py-2 rounded-xl text-sm bg-slate-100 hover:bg-slate-200">Cancelar</button>
+        <button id="btn-guardar-edicion" class="px-5 py-2 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white">
           Guardar Cambios
         </button>
       </div>
     </div>
   </div>
 
-  <!-- ==================== MODAL 4: CONFIGURAR GOOGLE AI KEY ==================== -->
+  <!-- ==================== MODAL: CONFIGURAR GOOGLE AI KEY ==================== -->
   <div id="ai-modal" class="hidden fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold">Configurar Google AI (Gemini)</h3>
+        <h3 class="text-lg font-extrabold">Configurar Google AI (Gemini)</h3>
         <button onclick="cerrarModalAI()" class="text-slate-400 hover:text-slate-700 font-bold text-lg">✕</button>
       </div>
       <p class="text-xs text-slate-600">
-        Pega tu API Key de <a href="https://aistudio.google.com/apikey" target="_blank" class="text-indigo-600 underline font-semibold">Google AI Studio</a>. Se guardará únicamente en este navegador.
+        Pega tu API Key de <a href="[https://aistudio.google.com/apikey](https://aistudio.google.com/apikey)" target="_blank" class="text-indigo-600 underline font-bold">Google AI Studio</a>. Se guarda únicamente en este navegador.
       </p>
-      <input id="gemini-key-input" type="password" placeholder="AIzaSy... / AQ..." class="w-full px-3 py-2 border rounded-lg text-sm" />
+      <input id="gemini-key-input" type="password" placeholder="AIzaSy... / AQ..." class="w-full px-3 py-2 border rounded-xl text-sm" />
       <div class="flex justify-end gap-2">
-        <button onclick="cerrarModalAI()" class="px-4 py-2 rounded-lg text-sm bg-slate-100">Cancelar</button>
-        <button onclick="guardarKeyAI()" class="px-5 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white">Guardar Llave</button>
+        <button onclick="cerrarModalAI()" class="px-4 py-2 rounded-xl text-sm bg-slate-100">Cancelar</button>
+        <button onclick="guardarKeyAI()" class="px-5 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white">Guardar Llave</button>
       </div>
     </div>
   </div>
@@ -818,16 +1050,33 @@
     // =========================================================================
     // PEGA AQUÍ TUS LLAVES DE SUPABASE
     // =========================================================================
-    onst SUPABASE_URL = 'https://kpaeykzqrtpovrjxayjn.supabase.co';
-    const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtwYWV5a3pxcnRwb3ZyanhheWpuIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcwODkzNjgsImV4cCI6MjExMjY2NTM2OH0.4Jp1xO07c6CQ0U2wUSsw3OweDq3IHNS1o8k0lK5jM3U';
+    const SUPABASE_URL = 'TU_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'TU_SUPABASE_ANON_KEY';
 
     const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    let deferredPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      document.getElementById('btn-instalar-app').classList.remove('hidden');
+    });
+    document.getElementById('btn-instalar-app').addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('btn-instalar-app').classList.add('hidden');
+    });
 
     let currentUser = null;
     let currentPerfil = null;
     let currentEntrenadorId = null;
 
-    // Permisos específicos por rol
     let permisos = {
       esDirectiva: false,
       puedeUniformes: false,
@@ -840,15 +1089,30 @@
 
     let todasCategorias = [];
     let todosJugadoresCache = [];
+    let todosPedidosCache = [];
+    let pedidosFiltradosCache = [];
     let ultimaListaConvocados = [];
-    let jugadoresCategoriaUniforme = [];
+    let pagosMesCache = [];
     let jugadoresMap = {};
+    let pedidosMap = {};
     let pagosMap = {};
     let perfilesMap = {};
-    let configClub = { monto_mensualidad: 100, monto_modificado: false, anio_modificado: null };
+    let configClub = { monto_mensualidad: 100, anio_modificado: null };
     let reciboActual = null;
 
     const MESES = ['', 'Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+    const TIPOS_PRENDA_LABEL = {
+      uniforme_oficial: 'Uniforme Oficial',
+      uniforme_entrenamiento: 'Uniforme Entrenamiento',
+      deportivo: 'Deportivo / Buzo',
+      otros: 'Otros'
+    };
+    const ESTADOS_PEDIDO_LABEL = {
+      pendiente_pedir: 'Pendiente de pedir',
+      en_confeccion: 'En confección',
+      listo_entrega: 'Listo para entrega',
+      entregado: 'Entregado'
+    };
 
     function hoyISO() {
       const d = new Date();
@@ -889,7 +1153,7 @@
         throw new Error('Configura primero tu API Key de Google AI.');
       }
 
-      const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const url = `[https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$](https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=$){encodeURIComponent(apiKey)}`;
 
       const resp = await fetch(url, {
         method: 'POST',
@@ -983,19 +1247,19 @@
       currentPerfil = perfil || null;
       const rol = (currentPerfil?.rol || '').trim().toLowerCase();
 
-      const esRoot = rol === 'root';
+      const esAdmin = rol === 'administrador';
       const esPresi = ['presidente', 'presidenta'].includes(rol);
       const esSecre = rol === 'secretario_general';
       const esProfe = rol === 'entrenador';
 
       permisos = {
-        esDirectiva: esRoot || esPresi || esSecre,
-        puedeUniformes: esRoot || esSecre,
-        puedeDividirGrupos: esRoot || esProfe,
-        puedeAsistencia: esRoot || esProfe,
-        puedePagos: esRoot || esPresi || esSecre,
-        puedeCambiarTarifa: esRoot || esPresi || esSecre,
-        puedeVincular: esRoot || esPresi || esSecre
+        esDirectiva: esAdmin || esPresi || esSecre,
+        puedeUniformes: esAdmin || esPresi || esSecre,
+        puedeDividirGrupos: esAdmin || esProfe,
+        puedeAsistencia: esAdmin || esProfe,
+        puedePagos: esAdmin || esPresi || esSecre,
+        puedeCambiarTarifa: esAdmin || esPresi || esSecre,
+        puedeVincular: esAdmin || esPresi || esSecre
       };
 
       const esPersonalValido = permisos.esDirectiva || esProfe;
@@ -1004,32 +1268,23 @@
       currentEntrenadorId = ent ? ent.id : null;
 
       document.getElementById('user-info').textContent = currentPerfil
-        ? `${currentPerfil.nombre_completo} • Rol: ${rol.replace('_', ' ').toUpperCase()}`
-        : `${user.email} • ⚠️ Cuenta sin rol vinculado`;
+        ? `${currentPerfil.nombre_completo} • ${rol.replace('_', ' ').toUpperCase()}`
+        : `${user.email} • Cuenta sin rol vinculado`;
 
-      // Visibilidad estricta de pestañas según el rol
       document.getElementById('nav-uniformes').classList.toggle('hidden', !permisos.puedeUniformes);
       document.getElementById('nav-asistencia').classList.toggle('hidden', !permisos.puedeAsistencia);
       document.getElementById('nav-pagos').classList.toggle('hidden', !permisos.puedePagos);
       document.getElementById('nav-equipo').classList.toggle('hidden', !permisos.puedeVincular);
 
-      // Divisor de grupos (Club Deportivo Kanú / Escuela Kanú): solo Root y Entrenadores
       document.getElementById('divisor-grupos-card').classList.toggle('hidden', !permisos.puedeDividirGrupos);
       document.getElementById('registro-jugador-card').classList.toggle('hidden', !esPersonalValido);
 
-      // Ocultar campos de uniformes/dorsales si no es Root ni Secretario General
       document.querySelectorAll('.solo-uniformes').forEach(el => {
         el.classList.toggle('hidden', !permisos.puedeUniformes);
       });
       document.querySelectorAll('.solo-directiva').forEach(el => {
         el.classList.toggle('hidden', !permisos.esDirectiva);
       });
-
-      if (permisos.esDirectiva) {
-        const { data: todosPerfiles } = await db.from('perfiles_usuario').select('id, nombre_completo, rol');
-        perfilesMap = {};
-        (todosPerfiles || []).forEach(p => { perfilesMap[p.id] = p; });
-      }
 
       const hoy = hoyISO();
       const hace7 = new Date(Date.now() - 6 * 86400000).toISOString().split('T')[0];
@@ -1038,13 +1293,42 @@
       document.getElementById('conv-fin').value = hoy;
 
       const ahora = new Date();
-      document.getElementById('pago-mes').value = ahora.getMonth() + 1;
-      document.getElementById('pago-anio').value = ahora.getFullYear();
-      document.getElementById('pago-vencimiento').value = `${ahora.getFullYear()}-${String(ahora.getMonth() + 1).padStart(2, '0')}-10`;
+      const mesActual = ahora.getMonth() + 1;
+      const anioActual = ahora.getFullYear();
+      document.getElementById('pago-mes').value = mesActual;
+      document.getElementById('pago-anio').value = anioActual;
+      document.getElementById('pago-vencimiento').value = `${anioActual}-${String(mesActual).padStart(2, '0')}-10`;
+
+      if (permisos.esDirectiva) {
+        const { data: todosPerfiles } = await db.from('perfiles_usuario').select('id, nombre_completo, rol');
+        perfilesMap = {};
+        (todosPerfiles || []).forEach(p => { perfilesMap[p.id] = p; });
+
+        if (ahora.getDate() <= 10) {
+          const { count } = await db
+            .from('pagos')
+            .select('id', { count: 'exact', head: true })
+            .eq('mes', mesActual)
+            .eq('anio', anioActual)
+            .in('estado', ['pendiente', 'atrasado']);
+
+          if (count && count > 0) {
+            document.getElementById('banner-inicio-mes-texto').textContent =
+              `📅 Inicio de mes (${MESES[mesActual]} ${anioActual}): Hay ${count} mensualidad(es) pendiente(s) listas para enviar recordatorio.`;
+            document.getElementById('banner-inicio-mes').classList.remove('hidden');
+          }
+        }
+      }
 
       await cargarCategorias();
       await cargarJugadores();
     }
+
+    document.getElementById('btn-banner-recordatorios').addEventListener('click', async () => {
+      document.getElementById('nav-pagos').click();
+      await cargarPagos();
+      document.getElementById('btn-abrir-recordatorios').click();
+    });
 
     // ==================== NAVEGACIÓN DE PESTAÑAS ====================
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -1097,9 +1381,10 @@
         if (prev && activas.some(c => c.id === prev)) el.value = prev;
       });
 
-      document.getElementById('filtro-categoria').innerHTML =
-        '<option value="">Todas las categorías activas</option>' +
+      const opcionesFiltro = '<option value="">Todas las categorías</option>' +
         activas.map(c => `<option value="${c.id}">${etiquetaCat(c)}</option>`).join('');
+      document.getElementById('filtro-categoria').innerHTML = opcionesFiltro;
+      document.getElementById('ped-filtro-cat').innerHTML = opcionesFiltro;
 
       renderTogglesCategorias();
       actualizarAvisoEdad(true);
@@ -1111,12 +1396,12 @@
       cont.innerHTML = todasCategorias.map(c => {
         const puedeDividir = c.equipo === 'unico' && !c.es_institucional;
         return `
-          <div class="flex items-center justify-between gap-2 p-2.5 border rounded-lg text-xs ${c.activa ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 text-slate-400'}">
+          <div class="flex items-center justify-between gap-2 p-2.5 border rounded-xl text-xs ${c.activa ? 'bg-emerald-50/60 border-emerald-200' : 'bg-slate-50 text-slate-400'}">
             <label class="flex items-center gap-2 cursor-pointer flex-1">
               <input type="checkbox" ${c.activa ? 'checked' : ''} onchange="toggleCategoria('${c.id}', this.checked)" class="w-4 h-4 accent-emerald-600" />
-              <span class="font-semibold">${etiquetaCat(c)}</span>
+              <span class="font-bold">${etiquetaCat(c)}</span>
             </label>
-            ${puedeDividir ? `<button type="button" onclick="dividirCategoriaAB('${c.id}')" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold">Dividir A/B</button>` : ''}
+            ${puedeDividir ? `<button type="button" onclick="dividirCategoriaAB('${c.id}')" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-white text-[10px] font-bold">Dividir A/B</button>` : ''}
           </div>`;
       }).join('');
     }
@@ -1191,13 +1476,20 @@
         warn: 'bg-amber-50 text-amber-800 border-amber-200',
         info: 'bg-blue-50 text-blue-800 border-blue-200'
       };
-      box.className = `mb-4 p-3 rounded-lg text-xs font-medium border ${estilos[res.tipo] || estilos.info}`;
+      box.className = `mb-4 p-3 rounded-xl text-xs font-medium border ${estilos[res.tipo] || estilos.info}`;
       box.classList.remove('hidden');
     }
 
     document.getElementById('j-categoria').addEventListener('change', () => actualizarAvisoEdad(true));
     document.getElementById('j-fecha').addEventListener('change', () => actualizarAvisoEdad(false));
     document.getElementById('j-sexo').addEventListener('change', () => actualizarAvisoEdad(false));
+
+    document.getElementById('j-becado').addEventListener('change', (e) => {
+      document.getElementById('j-beca-motivo-box').classList.toggle('hidden', !e.target.checked);
+    });
+    document.getElementById('edit-becado').addEventListener('change', (e) => {
+      document.getElementById('edit-beca-motivo-box').classList.toggle('hidden', !e.target.checked);
+    });
 
     // ==================== PESTAÑA 1: JUGADORES Y DIVISOR DE GRUPOS ====================
     document.getElementById('div-categoria').addEventListener('change', renderDivisorGrupos);
@@ -1214,34 +1506,30 @@
       document.getElementById('count-grupo-escuela').textContent = escuelaList.length;
 
       document.getElementById('lista-grupo-club').innerHTML = clubList.length === 0
-        ? '<p class="text-xs text-slate-400 py-3 text-center">Sin jugadores asignados a Club Deportivo Kanú en esta categoría.</p>'
+        ? '<p class="text-xs text-slate-400 py-3 text-center">Sin jugadores en Club Deportivo Kanú.</p>'
         : clubList.map(j => `
             <div class="py-2 flex items-center justify-between gap-2 text-xs">
-              <span class="font-medium text-slate-800">${j.nombre_completo}</span>
+              <span class="font-semibold text-slate-800">${j.nombre_completo}</span>
               <button onclick="moverGrupoJugador('${j.id}', 'Escuela Kanú')"
-                class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-semibold whitespace-nowrap">
+                class="px-2.5 py-1 rounded-lg bg-sky-600 hover:bg-sky-700 text-white font-bold whitespace-nowrap">
                 Mover a Escuela →
               </button>
             </div>`).join('');
 
       document.getElementById('lista-grupo-escuela').innerHTML = escuelaList.length === 0
-        ? '<p class="text-xs text-slate-400 py-3 text-center">Sin jugadores asignados a Escuela Kanú en esta categoría.</p>'
+        ? '<p class="text-xs text-slate-400 py-3 text-center">Sin jugadores en Escuela Kanú.</p>'
         : escuelaList.map(j => `
             <div class="py-2 flex items-center justify-between gap-2 text-xs">
-              <span class="font-medium text-slate-800">${j.nombre_completo}</span>
+              <span class="font-semibold text-slate-800">${j.nombre_completo}</span>
               <button onclick="moverGrupoJugador('${j.id}', 'Club Deportivo Kanú')"
-                class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold whitespace-nowrap">
+                class="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold whitespace-nowrap">
                 ← Mover a Club
               </button>
             </div>`).join('');
     }
 
     window.moverGrupoJugador = async (jugadorId, nuevoGrupo) => {
-      const { error } = await db
-        .from('jugadores')
-        .update({ grupo_kanu: nuevoGrupo })
-        .eq('id', jugadorId);
-
+      const { error } = await db.from('jugadores').update({ grupo_kanu: nuevoGrupo }).eq('id', jugadorId);
       if (error) return alert('Error al mover grupo: ' + error.message);
       await cargarJugadores();
     };
@@ -1250,9 +1538,13 @@
       const catFiltro = document.getElementById('filtro-categoria').value;
       const grupoFiltro = document.getElementById('filtro-grupo').value;
 
+      const selectStr = permisos.puedeUniformes
+        ? '*, categorias(nombre, rama, orden, equipo), tutores(nombre_completo, telefono_whatsapp), pedidos_indumentaria(id, tipo_prenda, estado_pedido)'
+        : '*, categorias(nombre, rama, orden, equipo), tutores(nombre_completo, telefono_whatsapp)';
+
       const { data, error } = await db
         .from('jugadores')
-        .select('*, categorias(nombre, rama, orden, equipo), tutores(nombre_completo, telefono_whatsapp)')
+        .select(selectStr)
         .eq('activo', true)
         .order('nombre_completo', { ascending: true });
 
@@ -1266,6 +1558,17 @@
       todosJugadoresCache = data || [];
       jugadoresMap = {};
       todosJugadoresCache.forEach(j => { jugadoresMap[j.id] = j; });
+
+      const pedJugSelect = document.getElementById('ped-jugador');
+      if (pedJugSelect) {
+        const prev = pedJugSelect.value;
+        pedJugSelect.innerHTML = todosJugadoresCache.map(j => {
+          const catTxt = j.categorias ? j.categorias.nombre : '';
+          const dorTxt = j.numero_dorsal ? ` (#${j.numero_dorsal})` : '';
+          return `<option value="${j.id}">${j.nombre_completo}${dorTxt} - ${catTxt}</option>`;
+        }).join('');
+        if (prev && jugadoresMap[prev]) pedJugSelect.value = prev;
+      }
 
       renderDivisorGrupos();
 
@@ -1284,39 +1587,54 @@
       tbody.innerHTML = filtrados.map(j => {
         const regla = j.categorias ? evaluarReglaEdadCategoria(j.fecha_nacimiento, j.sexo || 'M', j.categorias) : null;
         const badgeRegla = (regla && regla.tipo === 'ok')
-          ? `<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Niña cat. menor</span>`
+          ? `<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-purple-100 text-purple-800">Niña cat. menor</span>`
           : '';
+        const badgeBecado = j.es_becado
+          ? `<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800" title="${(j.motivo_beca || 'Becado').replace(/"/g, '')}">🎓 Becado</span>`
+          : '';
+
         const grupo = j.grupo_kanu || 'Club Deportivo Kanú';
         const esClub = grupo === 'Club Deportivo Kanú';
 
+        const pedidos = j.pedidos_indumentaria || [];
+        const pend = pedidos.filter(p => p.estado_pedido !== 'entregado').length;
+        const pedidosCol = permisos.puedeUniformes
+          ? `<td class="p-3 text-xs">
+               ${pedidos.length === 0
+                 ? '<span class="text-slate-400">Sin pedidos</span>'
+                 : `<span class="font-bold text-slate-800">${pedidos.length} prenda(s)</span>` + (pend > 0 ? ` <span class="text-amber-700 font-bold">(${pend} pend.)</span>` : ' <span class="text-emerald-700">✅</span>')}
+             </td>`
+          : '';
+
         return `
         <tr class="hover:bg-slate-50">
-          ${permisos.puedeUniformes ? `<td class="p-3 font-bold text-slate-900">${j.numero_dorsal ? '#' + j.numero_dorsal : '-'}</td>` : ''}
-          <td class="p-3 font-medium">
+          ${permisos.puedeUniformes ? `<td class="p-3 font-extrabold text-slate-900">${j.numero_dorsal ? '#' + j.numero_dorsal : '-'}</td>` : ''}
+          <td class="p-3 font-semibold">
             ${j.nombre_completo}
-            <span class="ml-1 text-xs text-slate-400">(${j.sexo === 'F' ? 'Dama' : 'Varón'})</span>
+            <span class="ml-1 text-xs text-slate-400 font-normal">(${j.sexo === 'F' ? 'Dama' : 'Varón'})</span>
+            ${badgeBecado}
             ${badgeRegla}
           </td>
-          <td class="p-3">${j.categorias ? etiquetaCat(j.categorias) : '-'}</td>
+          <td class="p-3 text-xs font-medium">${j.categorias ? etiquetaCat(j.categorias) : '-'}</td>
           <td class="p-3">
-            <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${esClub ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${esClub ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">
               ${esClub ? 'Club Kanú' : 'Escuela Kanú'}
             </span>
           </td>
           <td class="p-3">
-            <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${j.apto_competencia ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'}">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${j.apto_competencia ? 'bg-blue-100 text-blue-800' : 'bg-slate-200 text-slate-700'}">
               ${j.apto_competencia ? 'Apto jugar' : 'Aprendizaje'}
             </span>
           </td>
           <td class="p-3">
-            <span class="px-2 py-0.5 rounded-full text-xs font-semibold ${j.comet_habilitado ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+            <span class="px-2 py-0.5 rounded-full text-xs font-bold ${j.comet_habilitado ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
               ${j.comet_habilitado ? 'Habilitado' : 'Pendiente'}
             </span>
           </td>
-          ${permisos.puedeUniformes ? `<td class="p-3">${j.tiene_uniforme ? '✅ Sí (' + (j.talla_uniforme || 'S/T') + ')' : '⏳ Falta (' + (j.talla_uniforme || 'S/T') + ')'}</td>` : ''}
-          <td class="p-3 text-slate-600">${j.tutores?.nombre_completo || ''} <span class="text-xs text-slate-400">(${j.tutores?.telefono_whatsapp || ''})</span></td>
+          ${pedidosCol}
+          <td class="p-3 text-xs text-slate-600">${j.tutores?.nombre_completo || ''} <div class="text-[11px] text-slate-400">${j.tutores?.telefono_whatsapp || ''}</div></td>
           <td class="p-3">
-            ${puedeEditar ? `<button onclick="abrirModalEditar('${j.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-lg font-semibold">Editar</button>` : '-'}
+            ${puedeEditar ? `<button onclick="abrirModalEditar('${j.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 px-2.5 py-1.5 rounded-lg font-bold">Editar</button>` : '-'}
           </td>
         </tr>`;
       }).join('');
@@ -1342,6 +1660,8 @@
       if (errTutor) return mostrarAlerta(alertBox, 'Error al guardar tutor: ' + errTutor.message, false);
 
       const dorsalVal = permisos.puedeUniformes ? document.getElementById('j-dorsal').value : '';
+      const esBecado = document.getElementById('j-becado').checked;
+
       const { error: errJug } = await db.from('jugadores').insert({
         nombre_completo: document.getElementById('j-nombre').value.trim(),
         sexo: document.getElementById('j-sexo').value,
@@ -1353,23 +1673,37 @@
         numero_dorsal: dorsalVal ? parseInt(dorsalVal, 10) : null,
         comet_habilitado: permisos.esDirectiva ? document.getElementById('j-comet').checked : false,
         comet_codigo: permisos.esDirectiva ? (document.getElementById('j-comet-cod').value.trim() || null) : null,
-        tiene_uniforme: permisos.puedeUniformes ? document.getElementById('j-uniforme').checked : false,
-        talla_uniforme: permisos.puedeUniformes ? (document.getElementById('j-talla').value.trim() || null) : null
+        es_becado: esBecado,
+        motivo_beca: esBecado ? (document.getElementById('j-motivo-beca').value.trim() || 'Beca del Club') : null
       });
 
       if (errJug) return mostrarAlerta(alertBox, errJug.message, false);
 
       mostrarAlerta(alertBox, 'Jugador/a registrado correctamente.', true);
       e.target.reset();
+      document.getElementById('j-beca-motivo-box').classList.add('hidden');
       actualizarAvisoEdad(true);
       await cargarJugadores();
     });
 
-    // ==================== PESTAÑA 2: UNIFORMES Y MAPA DE DORSALES (Solo Root y Sec. General) ====================
-    document.getElementById('uni-categoria').addEventListener('change', cargarVistaUniformes);
+    // ==================== PESTAÑA 2: UNIFORMES, DORSALES Y PEDIDOS ====================
+    document.getElementById('uni-categoria').addEventListener('change', cargarMapaDorsales);
+    document.getElementById('ped-filtro-cat').addEventListener('change', renderTablaPedidos);
+    document.getElementById('ped-filtro-tipo').addEventListener('change', renderTablaPedidos);
+    document.getElementById('ped-filtro-estado').addEventListener('change', renderTablaPedidos);
+
+    document.getElementById('ped-jugador').addEventListener('change', () => {
+      const jug = jugadoresMap[document.getElementById('ped-jugador').value];
+      document.getElementById('ped-dorsal').value = (jug && jug.numero_dorsal) ? jug.numero_dorsal : '';
+    });
 
     async function cargarVistaUniformes() {
       if (!permisos.puedeUniformes) return;
+      await cargarMapaDorsales();
+      await cargarPedidosIndumentaria();
+    }
+
+    async function cargarMapaDorsales() {
       const catId = document.getElementById('uni-categoria').value;
       if (!catId) return;
 
@@ -1391,71 +1725,240 @@
           return `
             <button type="button"
               onclick="verDetalleDorsal(${item.dorsal}, '${item.estado}', '${(item.jugador_nombre || '').replace(/'/g, '')}', '${(item.categoria_nombre || '').replace(/'/g, '')}')"
-              class="h-10 rounded-lg border text-xs font-bold flex items-center justify-center transition ${cls}">
+              class="h-10 rounded-xl border text-xs font-extrabold flex items-center justify-center transition ${cls}">
               ${item.dorsal}
             </button>`;
         }).join('');
       }
-
-      const { data: jugs } = await db
-        .from('jugadores')
-        .select('*, categorias(nombre, rama, equipo)')
-        .eq('categoria_id', catId)
-        .eq('activo', true)
-        .order('tiene_uniforme', { ascending: true })
-        .order('numero_dorsal', { ascending: true });
-
-      jugadoresCategoriaUniforme = jugs || [];
-      jugadoresCategoriaUniforme.forEach(j => { jugadoresMap[j.id] = j; });
-
-      const faltan = jugadoresCategoriaUniforme.filter(j => !j.tiene_uniforme).length;
-      document.getElementById('uni-resumen').textContent =
-        `Total en categoría: ${jugadoresCategoriaUniforme.length} • Con uniforme: ${jugadoresCategoriaUniforme.length - faltan} • Pendientes de pedido: ${faltan}`;
-
-      const tbody = document.getElementById('uni-table');
-      if (jugadoresCategoriaUniforme.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">No hay jugadores en esta categoría.</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = jugadoresCategoriaUniforme.map(j => `
-        <tr class="hover:bg-slate-50">
-          <td class="p-3 font-bold">${j.numero_dorsal ? '#' + j.numero_dorsal : '<span class="text-slate-400 font-normal">Sin dorsal</span>'}</td>
-          <td class="p-3 font-medium">${j.nombre_completo}</td>
-          <td class="p-3">${j.talla_uniforme || '<span class="text-slate-400">Sin talla</span>'}</td>
-          <td class="p-3">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${j.tiene_uniforme ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}">
-              ${j.tiene_uniforme ? 'Entregado' : 'Pendiente de pedido'}
-            </span>
-          </td>
-          <td class="p-3">
-            <button onclick="abrirModalEditar('${j.id}')" class="bg-slate-800 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Asignar / Editar</button>
-          </td>
-        </tr>`).join('');
     }
 
     window.verDetalleDorsal = (num, estado, jugador, cat) => {
       const box = document.getElementById('dorsal-detalle-box');
       box.classList.remove('hidden');
-      if (estado === 'libre') box.innerHTML = `✅ <strong>Dorsal #${num} está LIBRE</strong>.`;
+      if (estado === 'libre') box.innerHTML = `✅ <strong>Dorsal #${num} está LIBRE</strong> en esta categoría y sus categorías protegidas.`;
       else if (estado === 'ocupado_actual') box.innerHTML = `🔴 <strong>Dorsal #${num} ocupado</strong> en esta categoría por <strong>${jugador}</strong>.`;
       else box.innerHTML = `🟠 <strong>Dorsal #${num} bloqueado</strong> porque ya lo usa <strong>${jugador}</strong> en <strong>${cat}</strong>.`;
     };
 
-    document.getElementById('btn-copiar-pedido').addEventListener('click', () => {
-      const catSel = document.getElementById('uni-categoria');
-      const catNombre = catSel.options[catSel.selectedIndex]?.text || '';
-      const pendientes = jugadoresCategoriaUniforme.filter(j => !j.tiene_uniforme);
+    document.getElementById('pedido-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const alertBox = document.getElementById('pedido-alert');
+      alertBox.classList.add('hidden');
 
-      let txt = `👕 *PEDIDO DE UNIFORMES - ${catNombre}*\n\n`;
-      if (pendientes.length === 0) txt += 'Todos los jugadores de esta categoría ya cuentan con uniforme.';
-      else {
-        pendientes.forEach((j, i) => {
-          txt += `${i + 1}. ${j.numero_dorsal ? '#' + j.numero_dorsal : 'Sin #'} - ${j.nombre_completo} (${j.talla_uniforme ? 'Talla ' + j.talla_uniforme : 'Talla pendiente'})\n`;
+      const jugId = document.getElementById('ped-jugador').value;
+      if (!jugId) return mostrarAlerta(alertBox, 'Selecciona un jugador primero.', false);
+
+      const dorsalVal = document.getElementById('ped-dorsal').value;
+      const { error } = await db.from('pedidos_indumentaria').insert({
+        jugador_id: jugId,
+        tipo_prenda: document.getElementById('ped-tipo').value,
+        talla: document.getElementById('ped-talla').value.trim(),
+        numero_dorsal: dorsalVal ? parseInt(dorsalVal, 10) : null,
+        cantidad: parseInt(document.getElementById('ped-cantidad').value || '1', 10),
+        descripcion_otro: document.getElementById('ped-desc').value.trim() || null,
+        estado_pedido: document.getElementById('ped-estado-pedido').value,
+        estado_pago: document.getElementById('ped-estado-pago').value,
+        monto: parseFloat(document.getElementById('ped-monto').value || '0')
+      });
+
+      if (error) return mostrarAlerta(alertBox, error.message, false);
+
+      mostrarAlerta(alertBox, 'Pedido registrado correctamente.', true);
+      document.getElementById('ped-talla').value = '';
+      document.getElementById('ped-desc').value = '';
+      document.getElementById('ped-cantidad').value = '1';
+      await cargarJugadores();
+      await cargarVistaUniformes();
+    });
+
+    async function cargarPedidosIndumentaria() {
+      const { data, error } = await db
+        .from('pedidos_indumentaria')
+        .select('*, jugadores(id, nombre_completo, categoria_id, numero_dorsal, categorias(nombre, rama, equipo))')
+        .order('creado_en', { ascending: false });
+
+      if (error) {
+        document.getElementById('pedidos-table').innerHTML = `<tr><td colspan="6" class="p-4 text-red-600">${error.message}</td></tr>`;
+        return;
+      }
+
+      todosPedidosCache = data || [];
+      pedidosMap = {};
+      todosPedidosCache.forEach(p => { pedidosMap[p.id] = p; });
+      renderTablaPedidos();
+    }
+
+    function renderTablaPedidos() {
+      const catF = document.getElementById('ped-filtro-cat').value;
+      const tipoF = document.getElementById('ped-filtro-tipo').value;
+      const estF = document.getElementById('ped-filtro-estado').value;
+
+      let lista = todosPedidosCache;
+      if (catF) lista = lista.filter(p => p.jugadores?.categoria_id === catF);
+      if (tipoF) lista = lista.filter(p => p.tipo_prenda === tipoF);
+      if (estF) lista = lista.filter(p => p.estado_pedido === estF);
+
+      pedidosFiltradosCache = lista;
+
+      const totalPrendas = lista.reduce((acc, p) => acc + (p.cantidad || 1), 0);
+      const pendientes = lista.filter(p => p.estado_pedido !== 'entregado').reduce((acc, p) => acc + (p.cantidad || 1), 0);
+      document.getElementById('uni-resumen').textContent =
+        `Pedidos mostrados: ${lista.length} (${totalPrendas} prendas) • Pendientes de entrega: ${pendientes}`;
+
+      const tbody = document.getElementById('pedidos-table');
+      if (lista.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="p-4 text-center text-slate-400">No hay pedidos con estos filtros.</td></tr>`;
+        return;
+      }
+
+      const badgeTipo = {
+        uniforme_oficial: 'bg-emerald-100 text-emerald-800',
+        uniforme_entrenamiento: 'bg-sky-100 text-sky-800',
+        deportivo: 'bg-indigo-100 text-indigo-800',
+        otros: 'bg-slate-200 text-slate-800'
+      };
+      const badgeEstado = {
+        pendiente_pedir: 'bg-red-100 text-red-800',
+        en_confeccion: 'bg-amber-100 text-amber-800',
+        listo_entrega: 'bg-blue-100 text-blue-800',
+        entregado: 'bg-emerald-100 text-emerald-800'
+      };
+
+      tbody.innerHTML = lista.map(p => {
+        const jug = p.jugadores?.nombre_completo || '-';
+        const cat = p.jugadores?.categorias ? etiquetaCat(p.jugadores.categorias) : '';
+        const dorsalMostrar = p.numero_dorsal || p.jugadores?.numero_dorsal;
+
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3">
+              <div class="font-bold text-slate-900">${jug}</div>
+              <div class="text-xs text-slate-400">${cat}</div>
+            </td>
+            <td class="p-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeTipo[p.tipo_prenda] || 'bg-slate-100'}">
+                ${TIPOS_PRENDA_LABEL[p.tipo_prenda] || p.tipo_prenda}
+              </span>
+              ${p.descripcion_otro ? `<div class="text-xs text-slate-600 mt-1">${p.descripcion_otro}</div>` : ''}
+            </td>
+            <td class="p-3 text-xs">
+              <div><strong>Talla:</strong> ${p.talla} • <strong>Cant.:</strong> ${p.cantidad}</div>
+              ${dorsalMostrar ? `<div class="text-slate-500">Dorsal: <strong>#${dorsalMostrar}</strong></div>` : ''}
+            </td>
+            <td class="p-3">
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${badgeEstado[p.estado_pedido] || 'bg-slate-100'}">
+                ${ESTADOS_PEDIDO_LABEL[p.estado_pedido] || p.estado_pedido}
+              </span>
+            </td>
+            <td class="p-3 text-xs">
+              <span class="font-bold uppercase ${p.estado_pago === 'pagado' ? 'text-emerald-700' : 'text-amber-700'}">${p.estado_pago}</span>
+              ${Number(p.monto) > 0 ? `<div class="text-slate-500">Bs. ${Number(p.monto).toFixed(2)}</div>` : ''}
+            </td>
+            <td class="p-3">
+              <div class="flex flex-wrap gap-1.5">
+                ${p.estado_pedido !== 'entregado'
+                  ? `<button onclick="marcarPedidoEntregado('${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1 rounded-lg">Entregar</button>`
+                  : ''}
+                <button onclick="abrirModalPedido('${p.id}')" class="bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold px-2.5 py-1 rounded-lg">Editar</button>
+              </div>
+            </td>
+          </tr>`;
+      }).join('');
+    }
+
+    window.marcarPedidoEntregado = async (id) => {
+      const { error } = await db
+        .from('pedidos_indumentaria')
+        .update({ estado_pedido: 'entregado', fecha_entrega: hoyISO() })
+        .eq('id', id);
+      if (error) return alert(error.message);
+      await cargarPedidosIndumentaria();
+      await cargarJugadores();
+    };
+
+    window.abrirModalPedido = (id) => {
+      const p = pedidosMap[id];
+      if (!p) return;
+      document.getElementById('eped-error').classList.add('hidden');
+      document.getElementById('eped-id').value = p.id;
+      document.getElementById('eped-titulo').textContent = `Pedido: ${p.jugadores?.nombre_completo || ''}`;
+      document.getElementById('eped-tipo').value = p.tipo_prenda;
+      document.getElementById('eped-talla').value = p.talla;
+      document.getElementById('eped-dorsal').value = p.numero_dorsal || '';
+      document.getElementById('eped-cantidad').value = p.cantidad || 1;
+      document.getElementById('eped-monto').value = p.monto || 0;
+      document.getElementById('eped-desc').value = p.descripcion_otro || '';
+      document.getElementById('eped-estado-pedido').value = p.estado_pedido;
+      document.getElementById('eped-estado-pago').value = p.estado_pago;
+      document.getElementById('pedido-modal').classList.remove('hidden');
+    };
+    window.cerrarModalPedido = () => document.getElementById('pedido-modal').classList.add('hidden');
+
+    document.getElementById('btn-guardar-pedido').addEventListener('click', async () => {
+      const id = document.getElementById('eped-id').value;
+      const errBox = document.getElementById('eped-error');
+      errBox.classList.add('hidden');
+
+      const dorsalVal = document.getElementById('eped-dorsal').value;
+      const { error } = await db.from('pedidos_indumentaria').update({
+        tipo_prenda: document.getElementById('eped-tipo').value,
+        talla: document.getElementById('eped-talla').value.trim(),
+        numero_dorsal: dorsalVal ? parseInt(dorsalVal, 10) : null,
+        cantidad: parseInt(document.getElementById('eped-cantidad').value || '1', 10),
+        monto: parseFloat(document.getElementById('eped-monto').value || '0'),
+        descripcion_otro: document.getElementById('eped-desc').value.trim() || null,
+        estado_pedido: document.getElementById('eped-estado-pedido').value,
+        estado_pago: document.getElementById('eped-estado-pago').value
+      }).eq('id', id);
+
+      if (error) {
+        errBox.textContent = error.message;
+        errBox.classList.remove('hidden');
+        return;
+      }
+
+      cerrarModalPedido();
+      await cargarJugadores();
+      await cargarVistaUniformes();
+    });
+
+    document.getElementById('btn-eliminar-pedido').addEventListener('click', async () => {
+      const id = document.getElementById('eped-id').value;
+      if (!confirm('¿Eliminar este pedido de indumentaria?')) return;
+      const { error } = await db.from('pedidos_indumentaria').delete().eq('id', id);
+      if (error) return alert(error.message);
+      cerrarModalPedido();
+      await cargarJugadores();
+      await cargarPedidosIndumentaria();
+    });
+
+    document.getElementById('btn-copiar-pedido').addEventListener('click', () => {
+      const lista = pedidosFiltradosCache;
+      let txt = `👕 *PEDIDO DE INDUMENTARIA - CLUB DEPORTIVO KANÚ*\n\n`;
+      if (lista.length === 0) {
+        txt += 'No hay pedidos en la lista filtrada.';
+      } else {
+        const grupos = {};
+        lista.forEach(p => {
+          const k = TIPOS_PRENDA_LABEL[p.tipo_prenda] || p.tipo_prenda;
+          if (!grupos[k]) grupos[k] = [];
+          grupos[k].push(p);
+        });
+
+        Object.entries(grupos).forEach(([tipoNombre, items]) => {
+          txt += `*▸ ${tipoNombre.toUpperCase()}*\n`;
+          items.forEach((p, i) => {
+            const jug = p.jugadores?.nombre_completo || '-';
+            const cat = p.jugadores?.categorias ? p.jugadores.categorias.nombre : '';
+            const dor = p.numero_dorsal ? ` | #${p.numero_dorsal}` : '';
+            const det = p.descripcion_otro ? ` (${p.descripcion_otro})` : '';
+            txt += `${i + 1}. ${jug} [${cat}] - Talla ${p.talla}${dor} - Cant: ${p.cantidad}${det}\n`;
+          });
+          txt += '\n';
         });
       }
-      navigator.clipboard.writeText(txt);
-      alert('Lista de pedido copiada.');
+      navigator.clipboard.writeText(txt.trim());
+      alert('Lista de pedidos copiada para enviar por WhatsApp.');
     });
 
     // ==================== MODAL EDITAR JUGADOR ====================
@@ -1470,10 +1973,11 @@
       document.getElementById('edit-grupo').disabled = !permisos.puedeDividirGrupos;
       document.getElementById('edit-sexo').value = j.sexo || 'M';
       document.getElementById('edit-dorsal').value = j.numero_dorsal || '';
-      document.getElementById('edit-talla').value = j.talla_uniforme || '';
       document.getElementById('edit-apto').checked = j.apto_competencia !== false;
-      document.getElementById('edit-uniforme').checked = !!j.tiene_uniforme;
       document.getElementById('edit-comet').checked = !!j.comet_habilitado;
+      document.getElementById('edit-becado').checked = !!j.es_becado;
+      document.getElementById('edit-motivo-beca').value = j.motivo_beca || '';
+      document.getElementById('edit-beca-motivo-box').classList.toggle('hidden', !j.es_becado);
       document.getElementById('edit-modal').classList.remove('hidden');
     };
     window.cerrarModal = () => document.getElementById('edit-modal').classList.add('hidden');
@@ -1483,10 +1987,13 @@
       const errBox = document.getElementById('edit-error');
       errBox.classList.add('hidden');
 
+      const esBecado = document.getElementById('edit-becado').checked;
       const payload = {
         categoria_id: document.getElementById('edit-categoria').value,
         sexo: document.getElementById('edit-sexo').value,
-        apto_competencia: document.getElementById('edit-apto').checked
+        apto_competencia: document.getElementById('edit-apto').checked,
+        es_becado: esBecado,
+        motivo_beca: esBecado ? (document.getElementById('edit-motivo-beca').value.trim() || 'Beca del Club') : null
       };
 
       if (permisos.puedeDividirGrupos) {
@@ -1495,8 +2002,6 @@
       if (permisos.puedeUniformes) {
         const dorsalVal = document.getElementById('edit-dorsal').value;
         payload.numero_dorsal = dorsalVal ? parseInt(dorsalVal, 10) : null;
-        payload.talla_uniforme = document.getElementById('edit-talla').value.trim() || null;
-        payload.tiene_uniforme = document.getElementById('edit-uniforme').checked;
       }
       if (permisos.esDirectiva) {
         payload.comet_habilitado = document.getElementById('edit-comet').checked;
@@ -1515,7 +2020,7 @@
       if (permisos.puedeUniformes) await cargarVistaUniformes();
     });
 
-    // ==================== PESTAÑA 3: ASISTENCIA DIARIA (Solo Root y Profes) ====================
+    // ==================== PESTAÑA 3: ASISTENCIA DIARIA ====================
     document.getElementById('btn-cargar-asis').addEventListener('click', cargarAsistencia);
     document.getElementById('asis-grupo').addEventListener('change', cargarAsistencia);
 
@@ -1561,21 +2066,21 @@
         const esClub = (j.grupo_kanu || 'Club Deportivo Kanú') === 'Club Deportivo Kanú';
         return `
           <div class="p-4 flex flex-col md:flex-row md:items-center justify-between gap-3 bg-white hover:bg-slate-50" data-jugador-id="${j.id}">
-            <div class="font-medium text-slate-800">
+            <div class="font-semibold text-slate-800">
               ${j.nombre_completo}
-              <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${esClub ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">
+              <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold ${esClub ? 'bg-emerald-100 text-emerald-800' : 'bg-sky-100 text-sky-800'}">
                 ${esClub ? 'Club Kanú' : 'Escuela Kanú'}
               </span>
-              ${!j.apto_competencia ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-200 text-slate-600">Aprendizaje</span>' : ''}
+              ${!j.apto_competencia ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-600">Aprendizaje</span>' : ''}
             </div>
             <div class="flex flex-wrap items-center gap-2">
-              <select class="asis-estado px-3 py-1.5 border rounded-lg text-sm bg-white font-medium">
+              <select class="asis-estado px-3 py-1.5 border rounded-xl text-sm bg-white font-semibold">
                 <option value="presente" ${est === 'presente' ? 'selected' : ''}>✅ Presente (Puntual)</option>
                 <option value="justificado_colegio" ${est === 'justificado_colegio' ? 'selected' : ''}>🏫 Permiso Colegio</option>
                 <option value="tarde" ${est === 'tarde' ? 'selected' : ''}>⏰ Tarde</option>
                 <option value="ausente" ${est === 'ausente' ? 'selected' : ''}>❌ Ausente</option>
               </select>
-              <input type="text" class="asis-obs px-3 py-1.5 border rounded-lg text-sm w-48" placeholder="Nota / actividad escolar..." value="${obs.replace(/"/g, '&quot;')}" />
+              <input type="text" class="asis-obs px-3 py-1.5 border rounded-xl text-sm w-48" placeholder="Nota / actividad escolar..." value="${obs.replace(/"/g, '&quot;')}" />
             </div>
           </div>`;
       }).join('');
@@ -1611,8 +2116,8 @@
       if (!principal || !cont) return;
 
       titulo.textContent = (principal.equipo === 'A' || principal.equipo === 'B')
-        ? `Refuerzos permitidos (solo Línea Equipo ${principal.equipo} o Único):`
-        : 'Refuerzos permitidos desde categorías inferiores:';
+        ? `Refuerzos permitidos (solo Línea Equipo ${principal.equipo} y mismo grupo):`
+        : 'Refuerzos permitidos desde categorías inferiores (mismo grupo):';
 
       const menores = todasCategorias
         .filter(c => c.activa && c.id !== principalId && c.orden < principal.orden
@@ -1630,7 +2135,7 @@
       cont.innerHTML = menores.map(c => {
         const preChecked = (c.orden === ordenInmediatoInferior) || (principal.orden === 1 && c.orden === -1);
         return `
-          <label class="flex items-center gap-1.5 px-3 py-1.5 bg-white border rounded-lg text-xs font-semibold cursor-pointer hover:bg-emerald-50">
+          <label class="flex items-center gap-1.5 px-3 py-1.5 bg-white border rounded-xl text-xs font-bold cursor-pointer hover:bg-emerald-50">
             <input type="checkbox" value="${c.id}" class="conv-extra-chk w-3.5 h-3.5 accent-emerald-600" ${preChecked ? 'checked' : ''} />
             ${etiquetaCat(c)}
           </label>`;
@@ -1639,7 +2144,7 @@
 
     document.getElementById('btn-generar-conv').addEventListener('click', async () => {
       const catPrincipalId = document.getElementById('conv-categoria').value;
-      const grupoVal = document.getElementById('conv-grupo').value || null;
+      const grupoVal = document.getElementById('conv-grupo').value;
       const extras = Array.from(document.querySelectorAll('.conv-extra-chk:checked')).map(el => el.value);
       const categoriasIds = [catPrincipalId, ...extras];
 
@@ -1687,16 +2192,17 @@
 
       tbody.innerHTML = ultimaListaConvocados.map(r => `
         <tr class="hover:bg-slate-50">
-          <td class="p-3 font-semibold text-slate-500">${r.posicion_ranking}</td>
-          ${permisos.puedeUniformes ? `<td class="p-3 font-bold">${r.numero_dorsal ? '#' + r.numero_dorsal : '-'}</td>` : ''}
-          <td class="p-3 font-medium">
+          <td class="p-3 font-bold text-slate-500">${r.posicion_ranking}</td>
+          ${permisos.puedeUniformes ? `<td class="p-3 font-extrabold">${r.numero_dorsal ? '#' + r.numero_dorsal : '-'}</td>` : ''}
+          <td class="p-3 font-semibold">
             ${r.nombre_completo}
-            ${r.es_refuerzo ? '<span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Refuerzo</span>' : ''}
+            ${r.es_refuerzo ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-100 text-indigo-800">Refuerzo</span>' : ''}
+            ${r.es_becado ? '<span class="ml-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">🎓 Becado</span>' : ''}
           </td>
           <td class="p-3 text-xs font-semibold text-slate-600">${r.categoria_origen} • ${r.grupo_kanu === 'Escuela Kanú' ? 'Escuela' : 'Club'}</td>
           <td class="p-3">${r.comet_habilitado ? '✅ Sí' : '⚠️ No'}</td>
-          <td class="p-3 font-bold text-emerald-700">${r.asistencias_validas}</td>
-          <td class="p-3 text-red-600">${r.faltas_o_retrasos}</td>
+          <td class="p-3 font-extrabold text-emerald-700">${r.asistencias_validas}</td>
+          <td class="p-3 text-red-600 font-semibold">${r.faltas_o_retrasos}</td>
           <td class="p-3">
             <span class="px-2.5 py-1 rounded-full text-xs font-bold ${colorEstado(r.estado_convocatoria)}">
               ${r.estado_convocatoria}
@@ -1708,9 +2214,10 @@
     document.getElementById('btn-copiar-conv').addEventListener('click', () => {
       const catSelect = document.getElementById('conv-categoria');
       const catNombre = catSelect.options[catSelect.selectedIndex]?.text || '';
+      const grupoTxt = document.getElementById('conv-grupo').value;
       const convocados = ultimaListaConvocados.filter(r => r.estado_convocatoria === 'CONVOCADO (EN CUPO)');
 
-      let texto = `⚽ *LISTA DE CONVOCADOS - ${catNombre}*\n\n`;
+      let texto = `⚽ *LISTA DE CONVOCADOS - ${catNombre} (${grupoTxt})*\n\n`;
       if (convocados.length === 0) texto += 'Ningún jugador cumplió todos los requisitos aún.';
       else {
         convocados.forEach((c, i) => {
@@ -1726,6 +2233,7 @@
     document.getElementById('btn-ia-conv').addEventListener('click', async () => {
       const catSelect = document.getElementById('conv-categoria');
       const catNombre = catSelect.options[catSelect.selectedIndex]?.text || '';
+      const grupoTxt = document.getElementById('conv-grupo').value;
       const box = document.getElementById('conv-ia-box');
       const txtEl = document.getElementById('conv-ia-texto');
 
@@ -1733,7 +2241,7 @@
       txtEl.textContent = '✨ Redactando comunicado con Google AI...';
 
       try {
-        const prompt = `Eres el coordinador deportivo de Club Deportivo Kanú. Redacta un mensaje corto, claro y motivador para enviar por WhatsApp al grupo de padres y jugadores de la categoría "${catNombre}".
+        const prompt = `Eres el coordinador deportivo de Club Deportivo Kanú. Redacta un mensaje corto, claro y motivador para enviar por WhatsApp al grupo de padres y jugadores de "${catNombre} - ${grupoTxt}".
 Datos de evaluación de asistencia de la semana:
 ${JSON.stringify(ultimaListaConvocados, null, 2)}
 
@@ -1749,7 +2257,7 @@ Instrucciones:
       }
     });
 
-    // ==================== PESTAÑA 5: TARIFA ANUAL ÚNICA, EXENCIONES Y COMPROBANTES ====================
+    // ==================== PESTAÑA 5: TARIFA ANUAL, BECADOS, COMPROBANTES Y RECORDATORIOS ====================
     async function cargarTarifaClub() {
       if (!permisos.puedePagos) return;
       const { data } = await db.from('configuracion_club').select('*').eq('id', 1).single();
@@ -1765,15 +2273,15 @@ Instrucciones:
 
       if (yaModificadoEsteAnio) {
         badge.textContent = `🔒 Tarifa fija para todo el año ${anioActual}`;
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-200 text-slate-700';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-700';
         accionBox.innerHTML = '';
       } else {
         badge.textContent = `🔓 Disponible 1 cambio único para inicio de año ${anioActual}`;
-        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 text-amber-800';
+        badge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
 
         accionBox.innerHTML = permisos.puedeCambiarTarifa
-          ? `<button onclick="cambiarTarifaAnual()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl transition">
-              ✏️ Cambiar Monto Inicio de Año ${anioActual}
+          ? `<button onclick="cambiarTarifaAnual()" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-sm transition">
+              ✏️ Fijar Monto Anual ${anioActual} (Única vez)
              </button>`
           : '';
       }
@@ -1782,14 +2290,14 @@ Instrucciones:
     window.cambiarTarifaAnual = async () => {
       const anioActual = new Date().getFullYear();
       const nuevoStr = prompt(
-        `⚠️ ATENCIÓN: El monto de la mensualidad solo puede cambiarse UNA ÚNICA VEZ al comienzo del año ${anioActual} y se mantendrá fijo el resto del año.\n\nMonto actual: Bs. ${configClub.monto_mensualidad}\nIngresa el nuevo monto en Bs.:`,
+        `⚠️ ATENCIÓN: El monto de la mensualidad solo puede cambiarse UNA ÚNICA VEZ al comienzo del año ${anioActual} y generará automáticamente las 12 mensualidades del año.\n\nMonto actual: Bs. ${configClub.monto_mensualidad}\nIngresa el nuevo monto en Bs.:`,
         configClub.monto_mensualidad
       );
       if (!nuevoStr) return;
       const nuevoMonto = parseFloat(nuevoStr);
       if (isNaN(nuevoMonto) || nuevoMonto <= 0) return alert('Ingresa un monto válido mayor a 0.');
 
-      if (!confirm(`¿Confirmas fijar la mensualidad en Bs. ${nuevoMonto.toFixed(2)} para todo el año ${anioActual}?`)) return;
+      if (!confirm(`¿Confirmas fijar la mensualidad en Bs. ${nuevoMonto.toFixed(2)} y generar todo el año ${anioActual}?`)) return;
 
       const { error } = await db
         .from('configuracion_club')
@@ -1797,8 +2305,9 @@ Instrucciones:
         .eq('id', 1);
 
       if (error) return alert('Error: ' + error.message);
-      alert(`Tarifa oficial actualizada a Bs. ${nuevoMonto.toFixed(2)} para todo el año ${anioActual}.`);
+      alert(`Tarifa oficial actualizada a Bs. ${nuevoMonto.toFixed(2)} y cuotas de todo el año ${anioActual} generadas.`);
       await cargarTarifaClub();
+      await cargarPagos();
     };
 
     document.getElementById('btn-cargar-pagos').addEventListener('click', cargarPagos);
@@ -1828,7 +2337,7 @@ Instrucciones:
 
       const { data, error } = await db
         .from('pagos')
-        .select('*, jugadores(nombre_completo, numero_dorsal, grupo_kanu, categorias(nombre, rama, equipo), tutores(nombre_completo, telefono_whatsapp))')
+        .select('*, jugadores(nombre_completo, numero_dorsal, grupo_kanu, es_becado, motivo_beca, categorias(nombre, rama, equipo), tutores(nombre_completo, telefono_whatsapp))')
         .eq('mes', mes)
         .eq('anio', anio)
         .order('estado', { ascending: false });
@@ -1837,26 +2346,33 @@ Instrucciones:
         tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-red-600">${error.message}</td></tr>`;
         return;
       }
-      if (!data || data.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">No hay cuotas generadas para ${MESES[mes]} ${anio}. Haz clic en "Generar / Sincronizar Mes".</td></tr>`;
+
+      pagosMesCache = data || [];
+      if (pagosMesCache.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" class="p-4 text-center text-slate-400">No hay cuotas generadas para ${MESES[mes]} ${anio}. Haz clic en "Sincronizar Mes".</td></tr>`;
         return;
       }
 
       const hoy = hoyISO();
       pagosMap = {};
 
-      tbody.innerHTML = data.map(p => {
+      tbody.innerHTML = pagosMesCache.map(p => {
+        const esBecado = p.estado === 'becado' || p.jugadores?.es_becado;
         const esExento = p.estado === 'exento_falta';
-        const estaAtrasado = !esExento && p.estado !== 'pagado' && p.fecha_vencimiento < hoy;
-        pagosMap[p.id] = { ...p, estaAtrasado };
+        const sinCobro = esBecado || esExento;
+        const estaAtrasado = !sinCobro && p.estado !== 'pagado' && p.fecha_vencimiento < hoy;
+        pagosMap[p.id] = { ...p, estaAtrasado, sinCobro };
 
         let estadoMostrar = 'PENDIENTE';
         let badge = 'bg-amber-100 text-amber-800';
         if (p.estado === 'pagado') {
           estadoMostrar = 'PAGADO';
           badge = 'bg-emerald-100 text-emerald-800';
+        } else if (esBecado) {
+          estadoMostrar = '🎓 BECADO';
+          badge = 'bg-amber-100 text-amber-900 border border-amber-300';
         } else if (esExento) {
-          estadoMostrar = 'EXENTO (FALTA >2 SEM)';
+          estadoMostrar = 'EXENTO POR FALTA';
           badge = 'bg-slate-200 text-slate-700';
         } else if (estaAtrasado) {
           estadoMostrar = 'ATRASADO';
@@ -1870,52 +2386,150 @@ Instrucciones:
         const tel = p.jugadores?.tutores?.telefono_whatsapp || '';
 
         let accionesHTML = '';
-        if (esExento) {
-          accionesHTML = `<span class="text-xs text-slate-500 italic">${p.motivo_exencion || 'No se cobra por inasistencia prolongada'}</span>`;
+        if (sinCobro) {
+          accionesHTML = `<span class="text-xs text-slate-500 italic">${p.motivo_exencion || (esBecado ? 'Jugador becado' : 'Exento por inasistencia')}</span>`;
         } else if (p.estado === 'pagado') {
           accionesHTML = `
             <div class="flex flex-wrap items-center gap-1.5">
-              <button onclick="abrirReciboGenerado('${p.id}')" class="bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
-                🧾 Ver Comprobante
+              <button onclick="abrirReciboGenerado('${p.id}')" class="bg-slate-900 hover:bg-slate-700 text-white text-xs font-bold px-3 py-1.5 rounded-lg">
+                🧾 Ver Recibo
               </button>
-              ${p.comprobante_subido_url
-                ? `<a href="${p.comprobante_subido_url}" target="_blank" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold px-2.5 py-1.5 rounded-lg">📎 Adjunto</a>`
+              ${p.comprobante_path
+                ? `<button onclick="verComprobantePrivado('${p.comprobante_path}')" class="bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold px-2.5 py-1.5 rounded-lg">📎 Adjunto</button>`
                 : ''}
             </div>`;
         } else {
           accionesHTML = `
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="abrirModalCobro('${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+              <button onclick="abrirModalCobro('${p.id}')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">
                 Cobrar / Subir
               </button>
-              <button onclick="enviarWhatsApp('${p.id}', false)" class="bg-green-600 hover:bg-green-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+              <button onclick="enviarWhatsApp('${p.id}', false)" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">
                 WhatsApp
               </button>
-              <button onclick="enviarWhatsApp('${p.id}', true)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold px-2.5 py-1.5 rounded-lg">
+              <button onclick="enviarWhatsApp('${p.id}', true)" class="bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg">
                 ✨ IA + WA
               </button>
             </div>`;
         }
 
         return `
-          <tr class="hover:bg-slate-50 ${esExento ? 'bg-slate-50/60' : ''}">
+          <tr class="hover:bg-slate-50 ${sinCobro ? 'bg-slate-50/70' : ''}">
             <td class="p-3">
-              <div class="font-medium">${jug}</div>
+              <div class="font-bold text-slate-900">${jug}</div>
               <div class="text-xs text-slate-400">${cat} • ${grp}</div>
             </td>
-            <td class="p-3 text-slate-600">
-              <div>${tut}</div>
-              <div class="text-xs text-slate-400">${tel}</div>
+            <td class="p-3 text-xs text-slate-600">
+              <div class="font-semibold">${tut}</div>
+              <div class="text-[11px] text-slate-400">${tel}</div>
             </td>
-            <td class="p-3 font-semibold">${esExento ? 'Bs. 0.00' : 'Bs. ' + Number(p.monto).toFixed(2)}</td>
+            <td class="p-3 font-extrabold">${sinCobro ? 'Bs. 0.00' : 'Bs. ' + Number(p.monto).toFixed(2)}</td>
             <td class="p-3">
               <span class="px-2 py-0.5 rounded-full text-xs font-bold ${badge}">${estadoMostrar}</span>
-              ${p.reportado_tutor && p.estado !== 'pagado' && !esExento ? '<div class="text-[11px] text-slate-400 mt-1">Avisado por WA</div>' : ''}
+              ${p.reportado_tutor && p.estado !== 'pagado' && !sinCobro ? '<div class="text-[11px] text-slate-400 mt-1">Avisado por WA</div>' : ''}
             </td>
             <td class="p-3">${accionesHTML}</td>
           </tr>`;
       }).join('');
     }
+
+    window.verComprobantePrivado = async (path) => {
+      const { data, error } = await db.storage.from('comprobantes').createSignedUrl(path, 300);
+      if (error || !data?.signedUrl) {
+        return alert('No se pudo abrir el comprobante: ' + (error?.message || 'Error'));
+      }
+      window.open(data.signedUrl, '_blank');
+    };
+
+    // ==================== RECORDATORIOS INICIO DE MES ====================
+    document.getElementById('btn-abrir-recordatorios').addEventListener('click', () => {
+      const mes = parseInt(document.getElementById('pago-mes').value, 10);
+      const anio = parseInt(document.getElementById('pago-anio').value, 10);
+
+      const cobrablesPendientes = pagosMesCache.filter(p =>
+        p.estado !== 'pagado' && p.estado !== 'becado' && p.estado !== 'exento_falta' && !p.jugadores?.es_becado
+      );
+
+      document.getElementById('rec-mes-subtitulo').textContent = `Periodo: ${MESES[mes]} ${anio} • Excluye automáticamente a becados y exentos por falta`;
+      document.getElementById('rec-pendientes-count').textContent = `${cobrablesPendientes.length} familia(s) con cuota pendiente este mes`;
+
+      const body = document.getElementById('lista-recordatorios-body');
+      if (cobrablesPendientes.length === 0) {
+        body.innerHTML = '<div class="p-6 text-center text-slate-400 text-sm">No hay cuotas pendientes por recordar en este mes.</div>';
+      } else {
+        body.innerHTML = cobrablesPendientes.map(p => {
+          const tutor = p.jugadores?.tutores?.nombre_completo || 'Tutor';
+          const jug = p.jugadores?.nombre_completo || 'el jugador';
+          const tel = (p.jugadores?.tutores?.telefono_whatsapp || '').replace(/\D/g, '');
+          const msgDefault = `Hola ${tutor}, le saludamos de la directiva de *Club Deportivo Kanú*. Iniciamos el mes de *${MESES[mes]} ${anio}* y le recordamos amablemente la mensualidad correspondiente a *${jug}* por *Bs. ${Number(p.monto).toFixed(2)}* (vencimiento: ${p.fecha_vencimiento}). ¡Muchas gracias por su apoyo!`;
+
+          return `
+            <div class="p-3.5 border rounded-2xl bg-white space-y-2" data-rec-pago-id="${p.id}">
+              <div class="flex items-center justify-between text-xs">
+                <div><strong>${jug}</strong> • Tutor: <span class="text-slate-600">${tutor} (${tel || 'Sin tel.'})</span></div>
+                <span class="font-extrabold text-emerald-700">Bs. ${Number(p.monto).toFixed(2)}</span>
+              </div>
+              <textarea id="rec-msg-${p.id}" rows="2" class="w-full p-2 border rounded-xl text-xs text-slate-700">${msgDefault}</textarea>
+              <div class="flex justify-end gap-2">
+                <button onclick="enviarRecordatorioDesdeModal('${p.id}', '${tel}')" class="bg-green-600 hover:bg-green-700 text-white text-xs font-bold px-3.5 py-1.5 rounded-lg">
+                  📲 Enviar WhatsApp
+                </button>
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      document.getElementById('recordatorios-modal').classList.remove('hidden');
+    });
+
+    window.cerrarModalRecordatorios = () => document.getElementById('recordatorios-modal').classList.add('hidden');
+
+    window.enviarRecordatorioDesdeModal = async (pagoId, tel) => {
+      if (!tel) return alert('El tutor no tiene WhatsApp registrado.');
+      const msg = document.getElementById(`rec-msg-${pagoId}`).value.trim();
+      await db.from('pagos').update({ reportado_tutor: true }).eq('id', pagoId);
+      window.open(`[https://wa.me/$](https://wa.me/$){tel}?text=${encodeURIComponent(msg)}`, '_blank');
+      await cargarPagos();
+    };
+
+    document.getElementById('btn-generar-mensajes-ia-lote').addEventListener('click', async () => {
+      const mes = parseInt(document.getElementById('pago-mes').value, 10);
+      const anio = parseInt(document.getElementById('pago-anio').value, 10);
+      const pendientes = pagosMesCache.filter(p =>
+        p.estado !== 'pagado' && p.estado !== 'becado' && p.estado !== 'exento_falta' && !p.jugadores?.es_becado
+      );
+      if (pendientes.length === 0) return;
+
+      const btn = document.getElementById('btn-generar-mensajes-ia-lote');
+      btn.disabled = true;
+      btn.textContent = '✨ Redactando mensajes...';
+
+      try {
+        const listaSimple = pendientes.map(p => ({
+          id: p.id,
+          tutor: p.jugadores?.tutores?.nombre_completo,
+          jugador: p.jugadores?.nombre_completo,
+          monto: p.monto,
+          vencimiento: p.fecha_vencimiento
+        }));
+
+        const prompt = `Redacta mensajes cortos, amables y cercanos de inicio de mes (${MESES[mes]} ${anio}) de parte de Club Deportivo Kanú para cada familia de esta lista. Devuelve ÚNICAMENTE un JSON válido con el formato [{"id": "...", "mensaje": "..."}].
+Lista: ${JSON.stringify(listaSimple)}`;
+
+        const raw = await llamarGemini(prompt);
+        const limpio = raw.replace(/```json|```/g, '').trim();
+        const arr = JSON.parse(limpio);
+        arr.forEach(item => {
+          const ta = document.getElementById(`rec-msg-${item.id}`);
+          if (ta && item.mensaje) ta.value = item.mensaje;
+        });
+      } catch (e) {
+        alert('Error al personalizar con IA: ' + e.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '✨ Personalizar todos con Google AI';
+      }
+    });
 
     // ==================== MODAL REGISTRAR PAGO Y SUBIR COMPROBANTE ====================
     window.abrirModalCobro = (pagoId) => {
@@ -1952,7 +2566,7 @@ Instrucciones:
       btn.textContent = 'Guardando...';
 
       try {
-        let urlComprobante = null;
+        let pathComprobante = null;
 
         if (fileInput.files && fileInput.files[0]) {
           const file = fileInput.files[0];
@@ -1964,9 +2578,7 @@ Instrucciones:
             .upload(filePath, file, { upsert: true });
 
           if (upErr) throw new Error('Error al subir archivo: ' + upErr.message);
-
-          const { data: pubData } = db.storage.from('comprobantes').getPublicUrl(filePath);
-          urlComprobante = pubData.publicUrl;
+          pathComprobante = filePath;
         }
 
         const { error: updErr } = await db
@@ -1976,7 +2588,7 @@ Instrucciones:
             fecha_pago: hoyISO(),
             metodo_pago: metodo,
             cobrado_por: currentUser.id,
-            comprobante_subido_url: urlComprobante,
+            comprobante_path: pathComprobante,
             observacion_pago: obs
           })
           .eq('id', pagoId);
@@ -1991,7 +2603,7 @@ Instrucciones:
         errBox.classList.remove('hidden');
       } finally {
         btn.disabled = false;
-        btn.textContent = 'Confirmar y Generar Comprobante';
+        btn.textContent = 'Confirmar y Emitir Recibo';
       }
     });
 
@@ -2019,7 +2631,7 @@ Instrucciones:
         obs: p.observacion_pago || '',
         monto: `Bs. ${Number(p.monto).toFixed(2)}`,
         cobrador: cobradorTexto,
-        adjunto: p.comprobante_subido_url || ''
+        adjuntoPath: p.comprobante_path || ''
       };
 
       document.getElementById('rec-numero').textContent = `N° ${reciboActual.numero}`;
@@ -2041,9 +2653,9 @@ Instrucciones:
       }
 
       const adjBox = document.getElementById('rec-adjunto-box');
-      if (reciboActual.adjunto) {
-        document.getElementById('rec-adjunto-link').href = reciboActual.adjunto;
+      if (reciboActual.adjuntoPath) {
         adjBox.classList.remove('hidden');
+        document.getElementById('btn-ver-adjunto-firmado').onclick = () => verComprobantePrivado(reciboActual.adjuntoPath);
       } else {
         adjBox.classList.add('hidden');
       }
@@ -2133,10 +2745,10 @@ Instrucciones:
       if (!tel) return alert('El tutor no tiene número de WhatsApp registrado.');
 
       const msg = `✅ *COMPROBANTE DE PAGO N° ${reciboActual.numero}*\n*Club Deportivo Kanú*\n\n• *Tutor:* ${reciboActual.tutor}\n• *Jugador/a:* ${reciboActual.jugador}${reciboActual.dorsal}\n• *Categoría:* ${reciboActual.categoria}\n• *Concepto:* ${reciboActual.concepto}\n• *Monto Pagado:* ${reciboActual.monto} (${reciboActual.metodo})\n• *Fecha:* ${reciboActual.fecha}\n• *Registrado por:* ${reciboActual.cobrador}\n\n¡Muchas gracias por su puntualidad y apoyo al club!`;
-      window.open(`https://wa.me/${tel}?text=${encodeURIComponent(msg)}`, '_blank');
+      window.open(`[https://wa.me/$](https://wa.me/$){tel}?text=${encodeURIComponent(msg)}`, '_blank');
     });
 
-    // ==================== RECORDATORIOS WHATSAPP (+ IA) ====================
+    // ==================== RECORDATORIOS INDIVIDUALES WHATSAPP ====================
     window.enviarWhatsApp = async (pagoId, usarIA) => {
       const p = pagosMap[pagoId];
       if (!p) return;
@@ -2158,7 +2770,6 @@ Detalles:
 - Monto: Bs. ${p.monto}
 - Fecha de vencimiento: ${p.fecha_vencimiento}
 - Situación: ${p.estaAtrasado ? 'Cuota vencida con retraso' : 'Cuota pendiente próxima a vencer'}
-- Ya se le envió un aviso previo: ${p.reportado_tutor ? 'Sí' : 'No'}
 
 Devuelve únicamente el texto listo para enviar por WhatsApp.`;
           mensaje = await llamarGemini(prompt);
@@ -2168,7 +2779,7 @@ Devuelve únicamente el texto listo para enviar por WhatsApp.`;
         }
       } else {
         const estadoTxt = p.estaAtrasado ? 'se encuentra con retraso' : 'se encuentra pendiente';
-        mensaje = `Hola ${tutor}, le saludamos de la directiva de *Club Deportivo Kanú*. Le recordamos amablemente que la mensualidad de *${MESES[p.mes]} ${p.anio}* correspondiente a *${jugador}* (Bs. ${p.monto}) ${estadoTxt}. Por favor comunicarse con Presidencia o Secretaría General para regularizarla. ¡Muchas gracias por su apoyo!`;
+        mensaje = `Hola ${tutor}, le saludamos de la directiva de *Club Deportivo Kanú*. Le recordamos amablemente que la mensualidad de *${MESES[p.mes]} ${p.anio}* correspondiente a *${jugador}* (Bs. ${Number(p.monto).toFixed(2)}) ${estadoTxt}. Por favor comunicarse con Presidencia o Secretaría General para regularizarla. ¡Muchas gracias por su apoyo!`;
       }
 
       await db.from('pagos').update({
@@ -2176,11 +2787,11 @@ Devuelve únicamente el texto listo para enviar por WhatsApp.`;
         estado: p.estaAtrasado ? 'atrasado' : 'pendiente'
       }).eq('id', pagoId);
 
-      window.open(`https://wa.me/${telLimpio}?text=${encodeURIComponent(mensaje.trim())}`, '_blank');
+      window.open(`[https://wa.me/$](https://wa.me/$){telLimpio}?text=${encodeURIComponent(mensaje.trim())}`, '_blank');
       await cargarPagos();
     };
 
-    // ==================== PESTAÑA 6: ENTRENADORES Y DIRECTIVA ====================
+    // ==================== PESTAÑA 6: PERSONAL Y ROLES ====================
     document.getElementById('equipo-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const alertBox = document.getElementById('equipo-alert');
@@ -2216,10 +2827,10 @@ Devuelve únicamente el texto listo para enviar por WhatsApp.`;
       const tbody = document.getElementById('equipo-table');
       tbody.innerHTML = (perfiles || []).map(p => `
         <tr class="hover:bg-slate-50">
-          <td class="p-3 font-medium">${p.nombre_completo}</td>
-          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-800 uppercase">${p.rol.replace('_', ' ')}</span></td>
-          <td class="p-3 text-slate-600">${catPorPerfil[p.id] || 'Todas (Directiva)'}</td>
-          <td class="p-3 text-slate-500">${p.telefono || '-'}</td>
+          <td class="p-3 font-bold">${p.nombre_completo}</td>
+          <td class="p-3"><span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-slate-100 text-slate-800 uppercase">${p.rol.replace('_', ' ')}</span></td>
+          <td class="p-3 text-xs text-slate-600">${catPorPerfil[p.id] || 'Todas (Directiva)'}</td>
+          <td class="p-3 text-xs text-slate-500">${p.telefono || '-'}</td>
         </tr>`).join('');
     }
 
@@ -2238,7 +2849,7 @@ Devuelve únicamente el texto listo para enviar por WhatsApp.`;
       try {
         const { data: jugs } = await db
           .from('jugadores')
-          .select('nombre_completo, sexo, grupo_kanu, apto_competencia, comet_habilitado, categorias(nombre, rama, equipo), tutores(nombre_completo)')
+          .select('nombre_completo, sexo, grupo_kanu, es_becado, motivo_beca, apto_competencia, comet_habilitado, numero_dorsal, categorias(nombre, rama, equipo), tutores(nombre_completo)')
           .eq('activo', true);
 
         const contexto = {
@@ -2248,8 +2859,11 @@ Devuelve únicamente el texto listo para enviar por WhatsApp.`;
             nombre: j.nombre_completo,
             categoria: j.categorias ? etiquetaCat(j.categorias) : '-',
             grupo: j.grupo_kanu || 'Club Deportivo Kanú',
+            es_becado: j.es_becado,
+            motivo_beca: j.motivo_beca,
             apto_competencia: j.apto_competencia,
             comet_habilitado: j.comet_habilitado,
+            dorsal: j.numero_dorsal,
             tutor: j.tutores?.nombre_completo
           }))
         };
@@ -2267,7 +2881,7 @@ Consulta del usuario: ${pregunta}`;
 
     function mostrarAlerta(box, msg, ok) {
       box.textContent = msg;
-      box.className = `mb-4 p-3 rounded-lg text-sm border ${
+      box.className = `mb-4 p-3 rounded-xl text-xs font-medium border ${
         ok ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-red-50 text-red-700 border-red-200'
       }`;
       box.classList.remove('hidden');
