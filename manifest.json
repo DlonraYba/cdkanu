@@ -1,7 +1,7 @@
 {
-  "name": "Club Deportivo Kanú - Gestión 2027",
-  "short_name": "Club Deportivo Kanú",
-  "description": "Sistema de Gestión Deportiva, del Club Deportivo Kanú",
+  "name": "Club Deportivo Kanú - Gestión 2026",
+  "short_name": "Club Kanú",
+  "description": "Sistema de Gestión Deportiva, Asistencia, Indumentaria y Pagos del Club Deportivo Kanú y Escuela Kanú",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#0f172a",
@@ -9,10 +9,16 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "[https://cdn-icons-png.flaticon.com/512/53/53283.png](https://cdn-icons-png.flaticon.com/512/53/53283.png)",
+      "src": "./icono.png",
       "sizes": "512x512",
       "type": "image/png",
-      "purpose": "any maskable"
+      "purpose": "any"
+    },
+    {
+      "src": "./icono.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
     }
   ]
 }
